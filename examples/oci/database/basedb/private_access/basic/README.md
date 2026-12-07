@@ -2,7 +2,7 @@
 
 Requires OCI provider **>= 9.12.1, < 10.0.0** and OpenTofu **>= 1.11.0**. See the [v2.0.0 migration guide](../../../../../../docs/oci-provider-9-migration.md).
 
-A single private Oracle Base Database VM system with an OL9 validation host and OCI Bastion Service in an **existing compartment**. Available since orchestrator **v2.2.0**; optional CMK and BaseDB v0.2.0 are introduced in the **v2.3.0**. Historical non-CMK deployment, access checks and cleanup are documented below.
+A single private Oracle Base Database VM system with an OL9 validation host and OCI Bastion Service in an **existing compartment**. Available since orchestrator **v2.2.0**; optional CMK and BaseDB v0.2.0 are introduced in **v2.3.0**. Historical non-CMK deployment, access checks and cleanup are documented below.
 
 ## Architecture Overview
 
@@ -67,7 +67,7 @@ The pinned module sets LVM internally for ECPU. It exposes no storage-management
 
 ## Optional customer-managed encryption (v2.3.0)
 
-The pattern pins BaseDB **v0.2.0**. Omit `data.basedb.encryption` (the default) to retain Oracle-managed encryption, or supply an **existing** ACTIVE Vault and ENABLED AES-256 key in the workload region. Set `vault_id` and `kms_key_id` together. `kms_key_version_id` is optional and requires that pair; null lets OCI select the current version. A specified version applies to the CDB; OCI generates a version for the PDB.
+The pattern pins BaseDB **v0.2.1**. Omit `data.basedb.encryption` (the default) to retain Oracle-managed encryption, or supply an **existing** ACTIVE Vault and ENABLED AES-256 key in the workload region. Set `vault_id` and `kms_key_id` together. `kms_key_version_id` is optional and requires that pair; null lets OCI select the current version. A specified version applies to the CDB; OCI generates a version for the PDB.
 
 Configure CMK **when creating the DB system**. The provider marks all three nested database fields ForceNew: adding or changing encryption on an existing system can replace it. These fields are not an in-place migration or rotation workflow. Before upgrading an existing deployment, run `tofu init -upgrade` and review `tofu plan` before any apply. With encryption omitted, no new resources are expected for PRIMARY. Do not add CMK in place to an existing DB system.
 
@@ -85,6 +85,12 @@ Allow dynamic-group id <db_nodes_dynamic_group_ocid> to manage keys in compartme
 The upstream example uses `ALL {resource.compartment.id = '<db_compartment_ocid>'}` for dynamic-group membership in a **dedicated** lab compartment. In a shared existing compartment, have the IAM owner narrow membership to the intended DB nodes; do not grant unrelated workloads access to the key. Vault and key compartments may differ from the DB compartment. Use an existing dedicated database key where possible: `manage keys` permits key-version management and is broader than encrypt/decrypt. The deployment identity separately needs permission to select the Vault/key and create the DB system.
 
 **Without effective IAM, DB system creation fails.** Creating a policy is not proof it has propagated. Verify access with the IAM owner before deployment. See [Oracle BaseDB key prerequisites](https://docs.oracle.com/en/cloud/paas/base-database/guide/key-about.html), [Oracle DB-node key access](https://docs.oracle.com/en-us/iaas/Content/KeyManagement/Tasks/assigningkeys.htm) and the [tagged example 04 prerequisites and live evidence](https://github.com/foggykitchen/terraform-oci-fk-basedb/tree/v0.2.0/examples/04_single_primary_with_cmk). The upstream live run is not validation of CMK in this orchestrator composition.
+
+## PDB connection metadata (v2.3.1)
+
+`basedb_private_access.pdb_connection_strings` adds a map of PDB names to provider-reported connection string lists. `basedb_private_access.pdb_service` extracts the last slash-delimited segment of the first PDB's `pdb_default` with `try(regex("[^/]+$", module.basedb.pdb_default_service), null)`: `host:port/service` becomes `service`, while a bare service name is unchanged. No PDBs yields an empty map and null service; missing connection metadata also yields null service. With multiple PDBs, select the intended entry in the map rather than relying on OCI list order. Existing CDB `connection_strings` remains unchanged.
+
+BaseDB v0.2.1 adds one read-only `oci_database_pluggable_databases` lookup through `oci.target`, using the target database ID. The deployment identity needs permission to list those PDBs. This is additive; one read-only data source; not exercised live. Metadata does not establish PDB readiness or SQL authentication. Review an upgrade plan before apply; no managed-resource or address change is introduced.
 
 ## Costs
 
@@ -119,7 +125,7 @@ From the repository root, run:
 python3 scripts/validate-examples.py --example examples/oci/database/basedb/private_access/basic
 ```
 
-The runner initializes with the backend disabled, validates and runs all six `command = plan` tests with mocked OCI/TLS/time providers. `private_primary` remains unchanged; `cmk_primary` supplies synthetic Vault/key/version IDs, and `reject_partial_cmk` targets the pattern guardrail to isolate it from the upstream module's duplicate validation. No live cloud operations are performed.
+The runner initializes with the backend disabled, validates and runs all seven `command = plan` tests with mocked OCI/TLS/time providers. `private_primary` remains unchanged; `cmk_primary` supplies synthetic Vault/key/version IDs, and `reject_partial_cmk` targets the pattern guardrail to isolate it from the upstream module's duplicate validation. No live cloud operations are performed.
 
 OpenTofu HCL tests cannot inspect child-module inputs/resources. The runner also invokes `tests/check-plan.py` against verbose test JSON to verify all three values on the **planned DB system resource**. The no-CMK payload is checked in `pattern_security`; omitted Optional+Computed encryption fields receive synthetic provider-mock values in the plan. Logs stay in ignored `.validation/` and must not be committed. CMK coverage does not establish effective IAM or live upgrade behavior.
 
@@ -152,7 +158,7 @@ cat /opt/fk-basedb-private/README.txt
 nc -vz <db-private-ip-from-output> 1521
 ```
 
-The exact check is also in `tofu output -json validation_host | jq -r '.nc_validation'`. Optional Oracle Instant Client SQL*Plus can connect to the PDB service from `connection_strings`; enter credentials interactively. Local OS-authenticated SQL on a DB node and TCP listener reachability do not prove password-based application authentication.
+The exact check is also in `tofu output -json validation_host | jq -r '.nc_validation'`. Optional Oracle Instant Client SQL*Plus can connect to the PDB service from `basedb_private_access.pdb_service`; enter credentials interactively. Local OS-authenticated SQL on a DB node and TCP listener reachability do not prove password-based application authentication.
 
 Sessions expire. To renew the Terraform-managed session, review `tofu plan -replace='module.landing_zone.module.bastion.oci_bastion_session.this[0]'`, then apply that reviewed replacement only with approval. Do not replace the VM to renew a session.
 
@@ -179,11 +185,22 @@ Wait for the session to become ACTIVE, then use its SSH command, replacing the l
 
 ```bash
 nc -vz 127.0.0.1 11521
-# Use the actual PDB service name reported in connection_strings:
-sqlplus /nolog
-# In SQL*Plus (password prompt follows):
-# connect system@//127.0.0.1:11521/<PDB_SERVICE_NAME>
+# On the operator workstation, obtain the actual PDB service:
+tofu output -json basedb_private_access | jq -r '.pdb_service'
+sqlplus -L /nolog
 ```
+
+At the SQL*Plus prompt, substitute that service in the **quoted** Easy Connect identifier:
+
+```sql
+CONNECT system@"//127.0.0.1:11521/<PDB_SERVICE_NAME>"
+-- Enter the password only at the password prompt.
+WHENEVER SQLERROR EXIT SQL.SQLCODE
+select 1 from dual;
+EXIT
+```
+
+If `pdb_service` is null, wait for PDB metadata/readiness or inspect the intended PDB in OCI Console / `oci db pluggable-database list --database-id <database_id>`. Do not substitute generic CDB connection strings or guess a service name. SYSTEM is only a lab validation login; use a least-privilege application account for workloads. The new output and SQL hint have not been exercised live.
 
 A successful local `nc` can only establish the SSH tunnel listener; confirm the remote path with the host-side `nc` and an actual SQL connection. See [Oracle CLI forwarding reference](https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/bastion/session/create-port-forwarding.html).
 

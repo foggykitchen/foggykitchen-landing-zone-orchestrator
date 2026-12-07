@@ -136,7 +136,7 @@ module "bastion" {
   freeform_tags                              = local.freeform_tags
 }
 module "basedb" {
-  source                  = "git::https://github.com/foggykitchen/terraform-oci-fk-basedb.git?ref=v0.2.0"
+  source                  = "git::https://github.com/foggykitchen/terraform-oci-fk-basedb.git?ref=v0.2.1"
   providers               = { oci = oci, oci.target = oci }
   role                    = "PRIMARY"
   compartment_id          = local.compartment_ocid

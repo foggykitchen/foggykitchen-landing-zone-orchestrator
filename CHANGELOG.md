@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.3.1 — 2026-12-07
+
+- Upgrade the existing BaseDB private-access pattern to `terraform-oci-fk-basedb` v0.2.1 and refresh current compatibility metadata.
+- Add `basedb_private_access.pdb_connection_strings` and `pdb_service` using the final slash-delimited service segment, with null for missing metadata. Existing outputs remain unchanged.
+- Document quoted SQL*Plus Easy Connect syntax with an interactive password prompt and add a plan-only test preserving existing output keys alongside the new PDB fields.
+- Additive; one read-only data source; not exercised live. No managed-resource/address, input, CMK or topology changes. See [release notes](docs/release-v2.3.1.md).
+
 ## v2.3.0 — 2026-11-27
 
 ### Added
