@@ -1,5 +1,8 @@
 # Plan only: synthetic inputs and mocked providers; no tenancy access.
 mock_provider "oci" {
+  mock_data "oci_database_pluggable_databases" {
+    defaults = { pluggable_databases = [] }
+  }
 
   # Synthetic data only; no live cloud reads.
   mock_data "oci_core_services" {
@@ -177,4 +180,16 @@ run "reject_partial_cmk" {
   # Isolate the pattern guardrail from the child module's duplicate pair validation.
   plan_options { target = [terraform_data.guardrails] }
   expect_failures = [terraform_data.guardrails]
+}
+
+run "pdb_output_contract" {
+  command = plan
+  # Reads may remain unknown until apply, but the additive output contract is known.
+  assert {
+    condition = alltrue([
+      for key in ["db_system_id", "database_id", "private_ips", "connection_strings", "db_subnet_id", "db_nsg_id", "pdb_connection_strings", "pdb_service"] :
+      contains(keys(output.basedb_private_access), key)
+    ])
+    error_message = "The wrapper must expose both PDB fields and preserve every existing database output key."
+  }
 }

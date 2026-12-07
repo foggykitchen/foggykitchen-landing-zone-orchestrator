@@ -1,11 +1,15 @@
 output "basedb_private_access" {
   value = {
-    db_system_id       = module.basedb.db_system_id
-    database_id        = module.basedb.database_id
-    private_ips        = module.basedb.private_ips
-    connection_strings = module.basedb.connection_strings
-    db_subnet_id       = module.vcn.subnet_ids["db_private"]
-    db_nsg_id          = module.db_nsg.nsg_id
+    db_system_id           = module.basedb.db_system_id
+    database_id            = module.basedb.database_id
+    private_ips            = module.basedb.private_ips
+    connection_strings     = module.basedb.connection_strings
+    pdb_connection_strings = module.basedb.pdb_connection_strings
+    # OCI pdb_default can be host:port/service or a bare service; keep the last segment.
+    # Missing PDB metadata produces null rather than a guessed service name.
+    pdb_service  = try(regex("[^/]+$", module.basedb.pdb_default_service), null)
+    db_subnet_id = module.vcn.subnet_ids["db_private"]
+    db_nsg_id    = module.db_nsg.nsg_id
   }
 }
 output "bastion" {

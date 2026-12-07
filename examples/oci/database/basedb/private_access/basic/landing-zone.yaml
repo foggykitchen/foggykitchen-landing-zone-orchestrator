@@ -60,11 +60,11 @@ data:
     admin_password: "${basedb_admin_password}"
 
 compatibility:
-  orchestrator: v2.3.0
+  orchestrator: v2.3.1
   opentofu: ">= 1.11.0"
   oci_provider: ">= 9.12.1, < 10.0.0"
   modules:
-    basedb: v0.2.0
+    basedb: v0.2.1
     bastion-service: v0.2.0
     compute: v0.3.0
     nsg: v0.2.0
