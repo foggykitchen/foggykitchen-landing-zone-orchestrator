@@ -1,4 +1,4 @@
-# v2.3.1 — Draft release notes
+# v2.3.1 — Release notes
 
 Upgrade the existing BaseDB private-access pattern from BaseDB v0.2.0 to v0.2.1. This clears its stale module pin and adds PDB connection metadata without changing existing output keys, inputs, managed resources, resource addresses, CMK configuration or network topology.
 
@@ -8,4 +8,4 @@ Upgrade the existing BaseDB private-access pattern from BaseDB v0.2.0 to v0.2.1.
 
 **Additive; one read-only data source; not exercised live.** The new lookup uses `oci.target` and the target database ID; the deployment identity needs PDB list/read permissions. Plan-only provider mocks do not establish OCI metadata availability, PDB readiness or SQL authentication. Historical live evidence remains unchanged.
 
-Reinitialize modules and review `tofu plan` before any approved apply. This PR creates no tag/release and runs no apply/destroy. Publication of v2.3.1 follows owner validation and approval.
+Reinitialize modules and review `tofu plan` before any approved apply. No apply/destroy was performed for this release. Validation passed: seven plan-only example tests, four supplemental isolated service-expression checks, formatting, initialization and validation, plus module pin checks (49 modules, zero errors).
