@@ -399,6 +399,18 @@ Uses:
 
 Providers: OCI `>= 9.12.1, < 10.0.0`, time `>= 0.9.0, < 1.0.0`; the example also uses TLS `>= 4.0.0, < 5.0.0`. OpenTofu `>= 1.11.0`. BaseDB's required `oci.target` alias is mapped to the same workload provider as `oci`. No compartment module is used. The database version is an explicit required payload value. No second forwarding session or Data Guard is created by Terraform.
 
+### `patterns/oci/basedb_data_guard_same_region`
+
+| Module | Version | Responsibility |
+| --- | --- | --- |
+| `terraform-oci-fk-basedb` | v0.2.1 ×2 | PRIMARY + physical STANDBY association, read-only database/PDB metadata; optional PRIMARY CMK, default-off standby cleanup |
+| `terraform-oci-fk-vcn` | v0.3.0 | One VCN, private client/DB subnets, NAT + all-services SGW; no IGW |
+| `terraform-oci-fk-nsg` | v0.2.0 ×2 | Client NSG and exact stateful DB TCP/1521 policy |
+| `terraform-oci-fk-compute` | v0.3.0 | Private OL9 client and Bastion plugin |
+| `terraform-oci-fk-bastion-service` | v0.2.0 | Client-only Managed SSH |
+
+OpenTofu `>= 1.11.0`; OCI `>= 9.12.1, < 10.0.0`, time `>= 0.9.0, < 1.0.0`, example TLS `>= 4.0.0, < 5.0.0`. Both BaseDB modules map `oci.target = oci` in one workload region. The pattern creates no compartment, IAM, Vault, key or cross-region networking. CMK is PRIMARY-only, opt-in and not live-tested with DG. All pins are released tags. **New pattern; mocked tests only; live acceptance pending.**
+
 ### `patterns/oci/adb_private_access`
 
 Uses:

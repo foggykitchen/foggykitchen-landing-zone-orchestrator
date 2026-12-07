@@ -1,0 +1,1 @@
+../../../../../../../../../../patterns/oci/basedb_data_guard_same_region/primary_outputs.tf

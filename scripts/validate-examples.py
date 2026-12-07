@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 def examples():
     names = subprocess.check_output(['git', 'ls-files', '-z', 'examples'], cwd=ROOT).decode().split('\0')
-    return sorted({str(pathlib.PurePosixPath(n).parent) for n in names if n.endswith('.tf')})
+    return sorted({str(pathlib.PurePosixPath(n).parent) for n in names if n.endswith('.tf') and 'tests' not in pathlib.PurePosixPath(n).parts})
 
 
 def main():

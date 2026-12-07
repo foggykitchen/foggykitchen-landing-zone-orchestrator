@@ -75,6 +75,7 @@ This separation keeps the implementation:
 
 ### OCI
 
+- `basedb_data_guard_same_region`
 - `basedb_private_access`
 - `adb_private_access`
 - `authenticated_serverless_api`
@@ -328,7 +329,15 @@ Focus:
 
 BaseDB uses ECPU/LVM and an explicit database version. Both `oci` and `oci.target` map to the workload-region provider. Password and SSH public key use separate runtime pattern inputs so the YAML topology remains known during planning. A managed SSH session follows a 600-second plugin readiness allowance; database port forwarding is an operator-created temporary session.
 
-This is a paid, single-primary baseline. Same-region/cross-region Data Guard are later orchestrator steps, then blueprint compositions. See the [example](../examples/oci/database/basedb/private_access/basic/README.md) for traffic paths and limitations.
+This is a paid, single-primary baseline. Same-region Data Guard has a separate pattern; cross-region DR belongs to the blueprint composition. See the [example](../examples/oci/database/basedb/private_access/basic/README.md) for traffic paths and limitations.
+
+### OCI BaseDB Data Guard Same Region
+
+[This pattern](../patterns/oci/basedb_data_guard_same_region/README.md) reuses the existing-compartment private client/Bastion model, adding a PRIMARY and physical STANDBY in one VCN and DB subnet. It selects different ADs when available, otherwise different FDs. EE, MAXIMUM_PERFORMANCE/ASYNC and ADG off are enforced. Both BaseDB provider aliases use the same region.
+
+The DB NSG contains exactly three stateful TCP/1521 rules: ingress from the client NSG, and ingress/egress within the DB subnet for redo. There is no DB SSH/HTTPS grant, IGW, public IP, DRG or RPC. Managed SSH targets only the client. Optional PRIMARY CMK and standby cleanup are disabled by default; IAM/Vault connectivity and remote standby DBA verification require live acceptance. No switchover automation is included.
+
+**New pattern; mocked tests only; live acceptance pending.** See the [example](../examples/oci/database/basedb/data_guard/same_region/basic/README.md) for traffic, costs, unexecuted verification and cleanup.
 
 ### OCI ADB Private Access
 

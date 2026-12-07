@@ -1,0 +1,84 @@
+landing_zone:
+  name: fk-oci-basedb-dg-same-region-dev
+  defined_tags: {}
+  freeform_tags:
+    project: foggykitchen
+    environment: dev
+    managed_by: opentofu
+
+cloud:
+  tenancy_ocid: "${tenancy_ocid}"
+  compartment_ocid: "${compartment_ocid}"
+  workload_region: "${workload_region}"
+
+architecture:
+  network:
+    vcn_cidr: 10.160.0.0/16
+    client_subnet_cidr: 10.160.10.0/24
+    db_subnet_cidr: 10.160.20.0/24
+
+access:
+  bastion:
+    name: fkbasedbdgbastion
+    client_cidr_allow_list: ["${operator_client_cidr}"]
+    session_ttl_in_seconds: 3600
+    create_session: true
+
+workload:
+  client:
+    name: fk-basedb-dg-client
+    shape: VM.Standard.E5.Flex
+    operating_system: Oracle Linux
+    operating_system_version: "9"
+    shape_config: {ocpus: 1, memory_in_gbs: 8}
+    ssh_authorized_keys: ["${admin_ssh_public_key}"]
+    # Optional cloud_init_override replaces the complete default cloud-init.
+
+data:
+  basedb:
+    primary_display_name: fk-basedb-dg-primary
+    standby_display_name: fk-basedb-dg-standby
+    primary_hostname: fkprimary
+    standby_hostname: fkstandby
+    # primary_ad: "YOUR-AD-1" # Default: AD index 0.
+    # standby_ad: "YOUR-AD-2" # Default: next AD, or the same AD in a single-AD region.
+    primary_fault_domain: FAULT-DOMAIN-1
+    standby_fault_domain: FAULT-DOMAIN-2
+    shape: VM.BaseDB.x86
+    compute_model: ECPU
+    compute_count: 4
+    data_storage_size_in_gb: 256
+    database_name: FOGGYDB
+    pdb_name: FKPDB1
+    # Example selection: 23.26.4.0.0 — verify region availability.
+    database_version: "${database_version}"
+    database_edition: ENTERPRISE_EDITION
+    license_model: LICENSE_INCLUDED
+    auto_backup_enabled: false
+    # Optional existing CMK: configure at creation; changes can replace the DB system.
+    # CMK + Data Guard is NOT live-tested; IAM and Vault connectivity are UNVERIFIED.
+    # External IAM for both DB systems is required (see README).
+    encryption:
+      vault_id: ocid1.vault.oc1.eu-frankfurt-1.mock
+      kms_key_id: ocid1.key.oc1.eu-frankfurt-1.mock
+      kms_key_version_id: ocid1.keyversion.oc1.eu-frankfurt-1.mock
+    admin_password: "${basedb_admin_password}"
+
+  data_guard:
+    protection_mode: MAXIMUM_PERFORMANCE
+    transport_type: ASYNC
+    active_data_guard: false
+    standby_cleanup:
+      enabled: false
+      oci_cli_profile: null # Existing independent OCI CLI authentication; see prerequisites.
+
+compatibility:
+  orchestrator: v2.4.0
+  opentofu: ">= 1.11.0"
+  oci_provider: ">= 9.12.1, < 10.0.0"
+  modules:
+    basedb: v0.2.1
+    bastion-service: v0.2.0
+    compute: v0.3.0
+    nsg: v0.2.0
+    vcn: v0.3.0

@@ -183,8 +183,11 @@ foggykitchen-landing-zone-orchestrator/
 │   │   ├── README.md
 │   │   ├── database/
 │   │   │   └── basedb/
-│   │   │       └── private_access/
-│   │   │           └── basic/
+│   │   │       ├── private_access/
+│   │   │       │   └── basic/
+│   │   │       └── data_guard/
+│   │   │           └── same_region/
+│   │   │               └── basic/
 │   │   ├── adb/
 │   │   │   └── private_access/
 │   │   │       └── basic/
@@ -229,6 +232,7 @@ foggykitchen-landing-zone-orchestrator/
 │   │   ├── multiregion_compute_failover/
 │   │   └── private_endpoint/
 │   ├── oci/
+│       ├── basedb_data_guard_same_region/
 │       ├── basedb_private_access/
 │       ├── adb_private_access/
 │       ├── authenticated_serverless_api/
@@ -270,6 +274,7 @@ Currently implemented:
 - [examples/oci/networking/drg_cross_region/basic](examples/oci/networking/drg_cross_region/basic/README.md)
 - [examples/oci/networking/lpg_local_peering/basic](examples/oci/networking/lpg_local_peering/basic/README.md)
 - [examples/oci/multiregion/compute_failover/basic](examples/oci/multiregion/compute_failover/basic/README.md)
+- [Same-region BaseDB Data Guard — mocked tests only; live acceptance pending](examples/oci/database/basedb/data_guard/same_region/basic/README.md)
 - [examples/oci/database/basedb/private_access/basic](examples/oci/database/basedb/private_access/basic)
 - [examples/oci/adb/private_access/basic](examples/oci/adb/private_access/basic/README.md)
 - [examples/oci/devops/build_only/basic](examples/oci/devops/build_only/basic/README.md)
@@ -297,6 +302,7 @@ Shared orchestration patterns:
 - [patterns/oci/drg_cross_region](patterns/oci/drg_cross_region)
 - [patterns/oci/lpg_local_peering](patterns/oci/lpg_local_peering)
 - [patterns/oci/multiregion_compute_failover](patterns/oci/multiregion_compute_failover)
+- [patterns/oci/basedb_data_guard_same_region](patterns/oci/basedb_data_guard_same_region)
 - [patterns/oci/basedb_private_access](patterns/oci/basedb_private_access)
 - [patterns/oci/adb_private_access](patterns/oci/adb_private_access)
 - [patterns/oci/devops_build_only](patterns/oci/devops_build_only)
