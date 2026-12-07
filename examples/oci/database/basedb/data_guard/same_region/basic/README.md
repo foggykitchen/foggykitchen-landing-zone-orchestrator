@@ -1,0 +1,195 @@
+# OCI BaseDB Data Guard — Same Region — Basic Example
+
+**New pattern; mocked tests only; live acceptance pending.** Target release: orchestrator v2.4.0. No deployment, tenancy plan, SQL verification or cleanup was executed for this implementation.
+
+One existing compartment, one OCI region and one VCN contain two private subnets, a private Oracle Linux 9 validation host, OCI Bastion Service and a PRIMARY/physical STANDBY BaseDB pair. OpenTofu >= 1.11.0; OCI >= 9.12.1, < 10.0.0. Existing [single-primary private access](../../../private_access/basic/README.md) behavior is unchanged.
+
+## Architecture
+
+**Architecture diagram placeholder:** a deployment diagram and OCI screenshots will be added only after a separately approved live run. The intended path is operator → Bastion Managed SSH → private client → primary TCP/1521; primary ↔ standby redo stays inside the private DB subnet. There is no DRG, RPC, second region, Internet Gateway or workload public IP.
+
+| Component | Default |
+| --- | --- |
+| VCN | `10.160.0.0/16`, DNS label `fkbasedbdg` |
+| Private client subnet | `10.160.10.0/24`, DNS label `client`; host and Bastion endpoint |
+| Private DB subnet | `10.160.20.0/24`, DNS label `database`; both DB systems |
+| Client | `fk-basedb-dg-client`, OL9, VM.Standard.E5.Flex, 1 OCPU / 8 GB |
+| Bastion | `fkbasedbdgbastion`, one optional Managed SSH session to the client |
+| Primary / standby | `fk-basedb-dg-primary` / `fk-basedb-dg-standby`, hostnames `fkprimary` / `fkstandby` |
+| Database / PDB | `FOGGYDB` / `FKPDB1`; explicit regional database version |
+| DB systems | Two single-node VM.BaseDB.x86 systems, ECPU 4 each, Enterprise Edition, LICENSE_INCLUDED; primary data storage 256 GB |
+| Data Guard | MAXIMUM_PERFORMANCE / ASYNC, Active Data Guard disabled |
+
+NAT and Service Gateway are routed from the private subnets. Security lists are empty for DBs; the client list allows only TCP/22 egress inside the client subnet for the service-managed Bastion endpoint. Both exclude default security lists and prohibit public IPs and Internet ingress. NSGs control workload traffic; routing alone does not grant egress.
+
+## Why same-region Data Guard
+
+Separate ADs protect against an AD failure; separate FDs in a single AD provide narrower infrastructure fault isolation. This is HA inside one region, not protection from regional loss. ASYNC transport can lose unshipped redo; this configuration does not promise zero data loss or automatic application failover. For cross-region DR, see the [blueprint Data Guard design at v0.8.3](https://github.com/foggykitchen/foggykitchen-landing-zone-blueprint/tree/v0.8.3/examples/oci/database/basedb/data_guard/cross_region) (Professional access).
+
+Placement defaults to AD index 0 and the next AD (index 1 when present). Explicit `data.basedb.primary_ad` / `standby_ad` override discovery. Overriding only primary selects the next AD after it for standby. With one AD, FD1/FD2 are selected; `primary_fault_domain` / `standby_fault_domain` allow overrides. Same AD + same FD, invalid AD names and invalid FD labels are rejected.
+
+## Traffic matrix
+
+All TCP rules are stateful; established response traffic needs no separate rule.
+
+| Initiator | Destination | Allowed traffic |
+| --- | --- | --- |
+| Allow-listed operator CIDR | OCI Bastion Service | Managed SSH, subject to IAM and session TTL |
+| Bastion endpoint in client subnet | Client host | TCP/22; subnet list supplies endpoint egress, client NSG supplies ingress |
+| Client NSG | DB NSG | TCP/1521 only |
+| DB subnet | DB subnet, both directions | TCP/1521 redo ingress and egress |
+| Client host | Internet / OCI services | TCP/443 through NAT / SGW |
+| VCN | Client host | ICMP type 3/code 4 for PMTUD |
+| Client / Bastion | DB TCP/22 | **Denied** |
+
+The DB NSG has **exactly three rules**: client-NSG TCP/1521 ingress, DB-subnet TCP/1521 ingress, DB-subnet TCP/1521 egress. It grants no SSH, HTTPS or ICMP. Bastion targets only the client; direct Bastion port forwarding to a DB is not part of this design. Security-list rules are additive and apply to the client host too, but do not grant any DB ingress.
+
+**Before live acceptance:** the narrow DB policy intentionally differs from upstream example 02, which also permitted DB SSH/HTTPS/PMTUD. DB-agent, patch/backup and Vault connectivity under this exact policy are **UNVERIFIED**. In particular, it does not authorize outbound HTTPS to Vault endpoints. Do not treat NAT/SGW routes as proof those paths work or silently broaden the three DB NSG rules. Resolve any required service access in a separate reviewed decision before a live deployment, especially with CMK or backups.
+
+## Files and pinned modules
+
+- [Payload](landing-zone.yaml), [wrapper](main.tf), [variables](variables.tf), [providers](providers.tf), [versions](versions.tf), [outputs](outputs.tf), [input template](terraform.tfvars.example).
+- [Pattern](../../../../../../../patterns/oci/basedb_data_guard_same_region/README.md), [payload contract](../../../../../../../docs/payload-contract.md#oci-basedb-data-guard-same-region), [plan-only tests](tests/oci9.tftest.hcl).
+
+| Module | Tag |
+| --- | --- |
+| VCN | v0.3.0 |
+| NSG | v0.2.0 |
+| Compute | v0.3.0 |
+| Bastion Service | v0.2.0 |
+| BaseDB (PRIMARY and STANDBY) | v0.2.1 |
+
+Both BaseDB instances map `providers = { oci = oci, oci.target = oci }`. The association creates the standby DB system; there is no second independently managed `oci_database_db_system`. OCI inherits database name/version/edition, SSH keys, storage and TDE key from primary. CMK arguments are never passed to STANDBY.
+
+## Requirements and costs
+
+Use a subscribed workload region, existing compartment, scoped Database/Data Guard, networking, compute/volume and Bastion/session IAM, AD/image inspection and target database/node/VNIC/PDB read permissions. Verify capacity and service limits for two EE systems, their ADs/FDs, VM.BaseDB.x86 and the explicit database version (the example mentions 23.26.4.0.0; verify availability). The provider does not configure tenancy subscriptions or grant IAM. Same-region Data Guard requires the same VCN and matching database versions/editions; see [Oracle prerequisites and placement](https://docs.oracle.com/en/cloud/paas/base-database/guide/dg-about.html).
+
+**Paid resources: 2× Enterprise Edition BaseDB + one small VM + NAT and storage/network usage.** BaseDB has no Free Tier. Defaults use 4 ECPUs per system and LICENSE_INCLUDED; review BYOL entitlement before changing license model. No prices or provisioning-time estimates are claimed. Backups are disabled by default; this lab baseline is not a production backup policy. Protect SYS credentials and generated SSH private keys in an encrypted, access-controlled state backend. Saved plans can also contain secrets.
+
+## Optional CMK — not live-tested with Data Guard
+
+The commented `data.basedb.encryption` object reuses the private-access contract: `vault_id` and `kms_key_id` must be both absent/null or both set; optional `kms_key_version_id` requires the pair and must be nonempty. Use an existing ACTIVE regional Vault and ENABLED AES-256 key, with external IAM effective for **both DB systems** before creation. Only PRIMARY receives these inputs; the same-region standby inherits the primary key. This design does not need cross-region key replication or a VPV for replication. It creates no Vault, key, key version, dynamic group or policy, and never reads Vault secrets.
+
+Oracle documents [Data Guard with OCI Vault](https://docs.oracle.com/en/cloud/paas/base-database/guide/dg-about.html). The existing-key IAM recipe is [BaseDB v0.2.1 example 04](https://github.com/foggykitchen/terraform-oci-fk-basedb/blob/v0.2.1/examples/04_single_primary_with_cmk/iam.tf), whose single-primary live evidence is **not** Data Guard validation. Externally administered statements, scoped to the existing group/key/Vault:
+
+```text
+Allow dynamic-group id <db_nodes_dynamic_group_ocid> to use vaults in compartment id <vault_compartment_ocid> where target.vault.id = '<vault_ocid>'
+Allow dynamic-group id <db_nodes_dynamic_group_ocid> to manage keys in compartment id <key_compartment_ocid> where target.key.id = '<key_ocid>'
+```
+
+The dynamic group must cover all intended primary and standby nodes without granting unrelated workloads access. Allow IAM propagation; missing effective IAM causes creation failure. No grant to read secrets is needed by this pattern. See [Oracle key prerequisites](https://docs.oracle.com/en/cloud/paas/base-database/guide/key-about.html). The SYS/TDE wallet passwords must match between systems; the same sensitive runtime password is passed to both.
+
+CMK + Data Guard, including both-node IAM, Vault endpoint reachability under the exact DB NSG policy, key operations and lifecycle behavior, remains **UNVERIFIED / not live-tested**. Leave CMK disabled until these prerequisites have been reviewed. Adding or changing any CMK field on an existing DB system forces replacement; these inputs are not an in-place migration or rotation workflow.
+
+## Deployment procedure — NOT executed
+
+The following is an operator procedure for a **later separately approved** deployment. Installing modules and mocked testing does not authorize cloud provisioning.
+
+```bash
+cp terraform.tfvars.example terraform.tfvars
+# Edit API authentication, existing compartment, region and database version placeholders.
+# Bash: supply secrets at runtime; do not put them in YAML or tfvars.
+read -r -s -p 'Shared BaseDB SYS password: ' TF_VAR_basedb_admin_password; echo
+export TF_VAR_basedb_admin_password
+read -r -p 'Trusted operator IPv4 CIDR (prefer /32): ' TF_VAR_operator_client_cidr
+export TF_VAR_operator_client_cidr
+tofu init
+tofu validate
+# Only after approval to access the tenancy:
+tofu plan -out=reviewed.tfplan
+# Only after separate approval of billable creation:
+tofu apply reviewed.tfplan
+```
+
+`admin_ssh_public_key = ""` generates a lab RSA key held in sensitive state; supplying an existing key avoids this. Never copy a private key to the client. A 600-second mocked-in-tests wait allows the Bastion plugin to start, but is not a readiness probe; confirm actual RUNNING before relying on Managed SSH. Use `access.bastion.create_session: false` to stage session creation explicitly if needed, then review the later session plan. The default session lasts one hour and can expire independently of the VM.
+
+## Verification procedure — NOT executed
+
+On the operator workstation, read `primary`, `standby`, `data_guard`, `bastion`, `client_host`, `network` and `validation`. Use `bastion.session_ssh_command`, replacing key placeholders with your matching local key, to reach the client. Check the client cloud-init and Bastion plugin first. No direct DB SSH or public host is provided.
+
+On the client:
+
+```bash
+sudo cloud-init status --wait
+nslookup <primary.fqdn>
+nc -zv -w 10 <primary.fqdn> 1521
+sqlplus -L /nolog
+```
+
+At the SQL*Plus prompt (replace the runtime placeholders; do not put the password in arguments):
+
+```sql
+CONNECT system@"//<primary.fqdn>:1521/<primary.pdb_service>"
+-- Enter the password only at the prompt. SYSTEM is a lab login, not an app account.
+WHENEVER OSERROR EXIT FAILURE
+WHENEVER SQLERROR EXIT SQL.SQLCODE
+select 1 from dual;
+select database_role, open_mode from v$database;
+EXIT
+```
+
+Require successful password authentication, result `1`, and PRIMARY / READ WRITE. If `primary.pdb_service` is null, wait for PDB metadata or inspect the intended PDB in OCI; do not guess a service. Multiple PDBs require selecting the intended `primary.pdb_connection_strings` entry. FQDN resolution and TCP reachability are separate checks, not SQL/DG acceptance.
+
+For both systems, use an **authorized DBA connection to the CDB** from the client (not the PDB application service). A mounted standby needs a verified administrative/static listener service and SYSDBA authentication; derive that service through OCI/DBA tooling, not `standby.pdb_connection_strings`. The read-only metadata output does not promise that standby PDBs accept connections. Do not add a `standby.pdb_service` or enable ADG to make a check pass.
+
+```sql
+-- After sqlplus -L /nolog, connect using a verified CDB administrative service:
+CONNECT sys@"//<db-private-host>:1521/<DBA_CDB_SERVICE>" AS SYSDBA
+-- Password prompt only; run on primary and standby separately.
+WHENEVER OSERROR EXIT FAILURE
+WHENEVER SQLERROR EXIT SQL.SQLCODE
+select systimestamp as checked_at from dual;
+select database_role, open_mode from v$database;
+select name, value, unit, time_computed, datum_time
+from v$dataguard_stats where name in ('transport lag', 'apply lag');
+select process, status, thread#, sequence#
+from v$managed_standby order by process;
+EXIT
+```
+
+Expect standby PHYSICAL STANDBY / MOUNTED, active MRP/RFS appropriate to the observation interval, and timestamped transport/apply observations. A point-in-time zero lag is not a guarantee. Queries follow the [blueprint DBA verification record](https://github.com/foggykitchen/foggykitchen-landing-zone-blueprint/blob/v0.8.3/examples/oci/database/basedb/data_guard/cross_region/README.md); its historical OS-authenticated DB-node access is not available here because DB SSH is denied. Remote CDB administrative connectivity is **pending live acceptance**; if unavailable, record the gap and stop rather than opening TCP/22 or treating OCI status as SQL proof.
+
+From the client, the negative probe must fail to connect:
+
+```bash
+if nc -zv -w 5 <primary.fqdn> 22; then echo UNEXPECTED_ACCESS; else echo EXPECTED_DENIAL; fi
+```
+
+Also inspect the security/routing policy; a timeout alone is not proof of the intended control. Confirm both DB systems and associations are AVAILABLE and the recorded roles match expected placement. On the operator workstation, run an approved `tofu plan -detailed-exitcode`; require exit 0 / no changes before accepting lifecycle stability. None of these live steps was performed for this PR.
+
+## Cleanup — later approval required
+
+`data.data_guard.standby_cleanup = { enabled = false, oci_cli_profile = null }` has the same shape as the cross-region blueprint. The target region is always `cloud.workload_region`; it cannot point to another region. A supplied CLI profile must be nonempty. `standby.cleanup_enabled` reports configuration, **not** proof the hook is registered in state.
+
+[BaseDB example 02 cleanup notes at v0.2.1](https://github.com/foggykitchen/terraform-oci-fk-basedb/blob/v0.2.1/examples/02_same_region_data_guard/README.md#-cleanup) record a successful single saved-plan cleanup on 2026-11-09: 27 resources removed in 40m3s, empty managed state and an OCI inventory audit. The opt-in hook was not needed for that historical same-region run; it remains **off by default** here. That evidence belongs to the upstream public-bastion example, not this new composition.
+
+If opting in later, require Bash, OCI CLI, independent CLI authentication (provider API-key settings are not automatically CLI credentials), and permissions to read the standby DB system/database/association, terminate the DB system and read work requests in the workload region. `oci_cli_profile: null` uses externally configured default CLI authentication; it is not a bypass of these prerequisites. **Review and apply the opt-in with explicit approval before any destroy**, so the metadata/hook is persisted. Changing YAML immediately before a destroy-only run does not arm it. The hook verifies STANDBY and fails on errors; do not use it after role changes without review.
+
+Before an approved cleanup, save protected inventory from `standby.db_system_id_for_cleanup`, `standby.region`, both database IDs and association IDs. Review the destroy plan, then execute only with separate destroy approval. Verify standby termination before primary cleanup where manual intervention is needed, and audit both DB systems, compute/boot/block volumes, networking and backups in the region afterward. Empty state alone is insufficient. The existing compartment and external Vault/key remain outside this state; preserve keys needed by retained backups. Never remove state entries to hide an orphan. See the [module cleanup guidance](https://github.com/foggykitchen/terraform-oci-fk-basedb/blob/v0.2.1/README.md#destroying-a-data-guard-standby).
+
+## Offline validation and limits
+
+From the repository root:
+
+```bash
+python3 scripts/validate-examples.py --example examples/oci/database/basedb/data_guard/same_region/basic
+tofu fmt -check -recursive
+python3 scripts/check-module-refs.py
+```
+
+All test runs are `command = plan` with mocked OCI/TLS/time providers. They cover topology, exact DB NSG rules, placement/guardrails, edition/CIDR rejection, CMK, cleanup and exact output contracts. A read-only fixture symlinks the production primary output block to exercise PDB service extraction without provisioning dependencies. `tests/check-plan.py` checks actual planned child resources, including CMK on PRIMARY only and cleanup metadata. Fixture modules under `tests/` are excluded from deployable-example discovery.
+
+**New pattern; mocked tests only; live acceptance pending.** No switchover/failover automation, Active Data Guard, cross-region DR, schema bootstrap or app account is included. `role = PRIMARY/STANDBY` specifies creation, not an operational role transition. CMK+DG, service egress under this strict policy, standby CDB access, Bastion readiness and actual cleanup remain unverified in this composition. Historical upstream evidence is linked without attributing it to this PR.
+
+---
+
+[Same-region examples](../README.md) · [Data Guard examples](../../README.md) · [BaseDB examples](../../../README.md)
+
+## 🪪 License
+
+Licensed under the **Universal Permissive License (UPL), Version 1.0**. See [LICENSE](../../../../../../../LICENSE).
+
+---
+
+© 2026 [FoggyKitchen.com](https://foggykitchen.com) - Cloud. Code. Clarity.

@@ -41,6 +41,7 @@ Examples under `examples/` should stay thin and delegate architecture logic to t
 ### OCI
 
 - [README](oci/README.md)
+- [basedb_data_guard_same_region](oci/basedb_data_guard_same_region) — mocked tests only; live acceptance pending
 - [drg_cross_region](oci/drg_cross_region)
 - [lpg_local_peering](oci/lpg_local_peering)
 - [devops_build_only](oci/devops_build_only)

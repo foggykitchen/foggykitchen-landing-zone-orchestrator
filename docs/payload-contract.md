@@ -975,6 +975,53 @@ Outputs: `basedb_private_access` (IDs, private IPs, password-free CDB connection
 
 ---
 
+### OCI BaseDB Data Guard Same Region
+
+`patterns/oci/basedb_data_guard_same_region` is a new v2.4.0 contract. **New pattern; mocked tests only; live acceptance pending.** It uses the same four runtime inputs and secret/template boundary as BaseDB private access above. Cloud identity, existing compartment, explicit `database_version`, password placeholder, one SSH key, Bastion allow-list/TTL and client shape/cloud-init fields retain those types and requirements. Network CIDRs must be nonoverlapping IPv4 subnets contained in the VCN.
+
+| Key | Type | Required / default |
+| --- | --- | --- |
+| `landing_zone.name` | string | `fk-oci-basedb-dg-same-region-dev` |
+| `architecture.network.vcn_cidr` | IPv4 CIDR string | `10.160.0.0/16` |
+| `architecture.network.client_subnet_cidr`, `db_subnet_cidr` | IPv4 CIDR string | `10.160.10.0/24`, `10.160.20.0/24` |
+| `data.basedb.primary_display_name`, `standby_display_name` | string | `<landing_zone.name>-primary`, `<landing_zone.name>-standby` |
+| `data.basedb.primary_hostname`, `standby_hostname` | string | `fkprimary`, `fkstandby` |
+| `data.basedb.primary_ad` | string or null | First regional AD; explicit value must belong to region |
+| `data.basedb.standby_ad` | string or null | Next AD after primary, wrapping to first; same AD in a one-AD region |
+| `data.basedb.primary_fault_domain`, `standby_fault_domain` | string or null | `FAULT-DOMAIN-1`, `FAULT-DOMAIN-2`; valid labels 1–3; same AD+FD rejected |
+| `data.basedb.database_edition` | string | `ENTERPRISE_EDITION`; Standard rejected; EE HIGH/EXTREME PERFORMANCE also accepted |
+| `data.basedb.shape`, `compute_model`, `compute_count` | string, string, number | `VM.BaseDB.x86`, `ECPU`, `4` per system |
+| `data.basedb.data_storage_size_in_gb` | number | `256` per system |
+| `data.basedb.database_name`, `pdb_name`, `database_version` | string | Required; version verified by operator in target region |
+| `data.basedb.license_model`, `auto_backup_enabled` | string, bool | `LICENSE_INCLUDED`, `false` |
+| `data.basedb.encryption` | object or null | Omitted/null: Oracle-managed; PRIMARY-only, existing key, not live-tested with DG |
+| `data.basedb.encryption.vault_id`, `kms_key_id` | string or null | Both null or both nonempty; existing Vault/AES-256 key |
+| `data.basedb.encryption.kms_key_version_id` | string or null | `null`; nonempty version requires the pair |
+| `data.data_guard.protection_mode` | string | `MAXIMUM_PERFORMANCE` only |
+| `data.data_guard.transport_type` | string | `ASYNC` only |
+| `data.data_guard.active_data_guard` | bool | `false` only |
+| `data.data_guard.standby_cleanup.enabled` | bool | `false` |
+| `data.data_guard.standby_cleanup.oci_cli_profile` | string or null | `null`; supplied profile must be nonblank |
+| `compatibility.orchestrator` | string | Example `v2.4.0` |
+| `compatibility.modules` | map(string) | basedb v0.2.1, vcn v0.3.0, nsg v0.2.0, compute v0.3.0, bastion-service v0.2.0 |
+
+Bastion name defaults to `fkbasedbdgbastion`; the example explicitly uses `fkbasedbdgbastion`. The fixed VCN/subnet DNS labels generate `primary.fqdn`. Bastion targets the client only. DB rules allow client-NSG TCP/1521 ingress and DB-subnet TCP/1521 ingress/egress, all stateful, nothing else. The standby inherits database edition/version/key/SSH configuration; no CMK arguments are passed to STANDBY. Do not copy single-primary `availability_domain`, `fault_domains`, `display_name` or `hostname` keys into this contract; use the primary/standby keys above.
+
+CMK requires external IAM for both node identities, and adding/changing encryption forces replacement. No Vault/key/IAM resources or secret reads are created. Oracle supports DG with OCI Vault, but Vault reachability and CMK+DG under this strict policy are **UNVERIFIED**: the DB NSG has no HTTPS grant. Keep encryption omitted until separately reviewed. See the [example IAM prerequisites](../examples/oci/database/basedb/data_guard/same_region/basic/README.md#optional-cmk--not-live-tested-with-data-guard).
+
+Cleanup uses the blueprint object shape; region is derived from nonempty `cloud.workload_region`. Enabling requires Bash, OCI CLI, authenticated default credentials or the named profile, database delete/read permissions, and a prior approved apply to record the setting. Static guards check region/profile, not installed tools or credentials. Historical upstream example 02 terminated in one destroy without the hook, so default remains off. This new pattern has not been destroyed live.
+
+Output objects have exact keys:
+
+- `primary`: `db_system_id`, `database_id`, `private_ips`, `fqdn`, `connection_strings`, `pdb_connection_strings`, `pdb_service`.
+- `standby`: `db_system_id`, `database_id`, `private_ips`, `connection_strings`, `pdb_connection_strings`, `data_guard_role`, `db_system_id_for_cleanup`, `region`, `cleanup_enabled`. No `pdb_service`: standby is MOUNTED.
+- `data_guard`: `association_id`, `peer_association_id`, `protection_mode`, `transport_type`.
+- `bastion`, `client_host`, `network`, `validation`: access IDs/commands, private host, network IDs/CIDRs and password-free verification hints; wrapper additionally exports sensitive generated SSH private key.
+
+PDB service extraction uses `try(regex("[^/]+$", ...), null)` on the first default connection string, with null for missing/empty strings. PDB maps remain informational on standby. Verification hints are not live evidence. Full example: [same-region/basic](../examples/oci/database/basedb/data_guard/same_region/basic/README.md).
+
+---
+
 ## 🔒 Public Contract Boundary
 
 This public repository documents the payload contract for the currently exposed Azure and OCI reference patterns.
