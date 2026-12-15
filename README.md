@@ -274,7 +274,7 @@ Currently implemented:
 - [examples/oci/networking/drg_cross_region/basic](examples/oci/networking/drg_cross_region/basic/README.md)
 - [examples/oci/networking/lpg_local_peering/basic](examples/oci/networking/lpg_local_peering/basic/README.md)
 - [examples/oci/multiregion/compute_failover/basic](examples/oci/multiregion/compute_failover/basic/README.md)
-- [Same-region BaseDB Data Guard — mocked tests only; live acceptance pending](examples/oci/database/basedb/data_guard/same_region/basic/README.md)
+- [Same-region BaseDB Data Guard — live acceptance pending](examples/oci/database/basedb/data_guard/same_region/basic/README.md)
 - [examples/oci/database/basedb/private_access/basic](examples/oci/database/basedb/private_access/basic)
 - [examples/oci/adb/private_access/basic](examples/oci/adb/private_access/basic/README.md)
 - [examples/oci/devops/build_only/basic](examples/oci/devops/build_only/basic/README.md)

@@ -6,7 +6,7 @@ mock_provider "oci" {
 
   # Synthetic data only; no live cloud reads.
   mock_data "oci_core_services" {
-    defaults = { services = [{ "cidr_block" : "all-fra-services-in-oracle-services-network", "description" : "mock-value", "id" : "mock-service", "name" : "All FRA Services In Oracle Services Network" }] }
+    defaults = { services = [{ "cidr_block" : "all-fra-services-in-oracle-services-network", "description" : "mock-value", "id" : "mock-service", "name" : "All FRA Services In Oracle Services Network" }, { "cidr_block" : "oci-fra-objectstorage", "description" : "Object Storage", "id" : "mock-object-storage", "name" : "OCI FRA Object Storage" }] }
   }
   mock_data "oci_identity_availability_domains" {
     defaults = { availability_domains = [{ "compartment_id" : "ocid1.compartment.oc1..mock", "id" : "mock-ad-1", "name" : "MOCK:AD-1" }, { "compartment_id" : "ocid1.compartment.oc1..mock", "id" : "mock-ad-2", "name" : "MOCK:AD-2" }] }
@@ -115,8 +115,8 @@ run "multi_ad_security" {
     error_message = "No workload public IP, Internet Gateway or default security list is allowed."
   }
   assert {
-    condition     = length(local.db_security_rules) == 3 && alltrue([for rule in local.db_security_rules : rule.protocol == "6" && !rule.stateless && rule.tcp_options.destination_port_range.min == 1521 && rule.tcp_options.destination_port_range.max == 1521]) && local.db_security_rules[0].source == module.client_nsg.nsg_id && local.db_security_rules[0].source_type == "NETWORK_SECURITY_GROUP" && local.db_security_rules[0].direction == "INGRESS" && local.db_security_rules[1].source == local.db_subnet_cidr && local.db_security_rules[1].source_type == "CIDR_BLOCK" && local.db_security_rules[1].direction == "INGRESS" && local.db_security_rules[2].destination == local.db_subnet_cidr && local.db_security_rules[2].destination_type == "CIDR_BLOCK" && local.db_security_rules[2].direction == "EGRESS"
-    error_message = "DB NSG permits exactly client-NSG SQL*Net and stateful intra-DB redo ingress/egress, nothing else."
+    condition     = length(local.db_security_rules) == 4 && alltrue([for rule in slice(local.db_security_rules, 0, 3) : rule.protocol == "6" && !rule.stateless && rule.tcp_options.destination_port_range.min == 1521 && rule.tcp_options.destination_port_range.max == 1521]) && local.db_security_rules[0].source == module.client_nsg.nsg_id && local.db_security_rules[0].source_type == "NETWORK_SECURITY_GROUP" && local.db_security_rules[0].direction == "INGRESS" && local.db_security_rules[1].source == local.db_subnet_cidr && local.db_security_rules[1].source_type == "CIDR_BLOCK" && local.db_security_rules[1].direction == "INGRESS" && local.db_security_rules[2].destination == local.db_subnet_cidr && local.db_security_rules[2].destination_type == "CIDR_BLOCK" && local.db_security_rules[2].direction == "EGRESS"
+    error_message = "DB NSG permits exactly client-NSG SQL*Net and intra-DB redo rules on port 1521."
   }
   assert {
     condition     = length(local.client_security_rules) == 4 && local.client_security_rules[1].destination == module.db_nsg.nsg_id && local.client_security_rules[1].destination_type == "NETWORK_SECURITY_GROUP" && alltrue([for rule in local.client_security_rules : try(rule.direction == "INGRESS" ? rule.source != "0.0.0.0/0" : true, false)])

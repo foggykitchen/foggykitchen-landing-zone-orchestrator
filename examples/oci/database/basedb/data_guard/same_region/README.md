@@ -1,6 +1,6 @@
 # Same-Region BaseDB Data Guard Examples
 
-- [Basic private same-region Data Guard](basic/README.md) — **New pattern; mocked tests only; live acceptance pending.**
+- [Basic private same-region Data Guard](basic/README.md) — **New pattern; live acceptance pending.**
 
 No live deployment is included in v2.4.0 acceptance.
 

@@ -46,7 +46,7 @@ The example uses **VM.BaseDB.x86, 4 ECPUs, 256 GB, Standard Edition and LICENSE_
 
 ## OCI BaseDB Same-Region Data Guard
 
-The [same-region Data Guard example](database/basedb/data_guard/same_region/basic/README.md) composes two EE BaseDB systems in one private DB subnet, with AD/FD separation and client-only Bastion Managed SSH. The [reusable pattern](../../patterns/oci/basedb_data_guard_same_region/README.md) targets v2.4.0. **New pattern; mocked tests only; live acceptance pending.** CMK is optional and not live-tested with Data Guard; cleanup defaults off.
+The [same-region Data Guard example](database/basedb/data_guard/same_region/basic/README.md) composes two EE BaseDB systems in one private DB subnet, with AD/FD separation and client-only Bastion Managed SSH. The [reusable pattern](../../patterns/oci/basedb_data_guard_same_region/README.md) targets v2.4.0. **New pattern; live acceptance pending.** CMK is optional and not live-tested with Data Guard; cleanup defaults off.
 
 ---
 

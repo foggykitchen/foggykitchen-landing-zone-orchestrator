@@ -57,19 +57,20 @@ def check(path):
         rules = [r['change']['after'] for r in resources
                  if r['type'] == 'oci_core_network_security_group_security_rule' and
                  '.db_nsg.' in r['address']]
-        require(len(rules) == 3, 'DB NSG must have exactly three rules.')
+        require(len(rules) == 4, 'DB NSG must have exactly four rules.')
         actual = set()
         for rule in rules:
             port = rule['tcp_options'][0]['destination_port_range'][0]
             require(rule['network_security_group_id'] == db_id and rule['protocol'] == '6' and
-                    rule['stateless'] is False and port['min'] == port['max'] == 1521,
-                    'DB NSG allows stateful TCP/1521 only.')
+                    rule['stateless'] is False and port['min'] == port['max'],
+                    'DB NSG rules require stateful TCP and a single destination port.')
             direction = rule['direction']
             side = 'source' if direction == 'INGRESS' else 'destination'
-            actual.add((direction, rule[side + '_type'], rule[side]))
-        require(actual == {('INGRESS', 'NETWORK_SECURITY_GROUP', client_id),
-                           ('INGRESS', 'CIDR_BLOCK', '10.160.20.0/24'),
-                           ('EGRESS', 'CIDR_BLOCK', '10.160.20.0/24')}, 'Unexpected DB NSG source/destination.')
+            actual.add((direction, rule[side + '_type'], rule[side], port['min']))
+        require(actual == {('INGRESS', 'NETWORK_SECURITY_GROUP', client_id, 1521),
+                           ('INGRESS', 'CIDR_BLOCK', '10.160.20.0/24', 1521),
+                           ('EGRESS', 'CIDR_BLOCK', '10.160.20.0/24', 1521),
+                           ('EGRESS', 'SERVICE_CIDR_BLOCK', 'oci-fra-objectstorage', 443)}, 'Unexpected DB NSG source/destination.')
         client_rule = one('oci_core_network_security_group_security_rule', '.client_nsg.oci_core_network_security_group_security_rule.this["db-sqlnet"]')
         require(client_rule['destination'] == db_id and
                 client_rule['destination_type'] == 'NETWORK_SECURITY_GROUP', 'Client must target DB NSG.')

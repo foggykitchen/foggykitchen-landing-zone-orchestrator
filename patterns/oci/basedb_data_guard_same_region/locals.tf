@@ -76,11 +76,24 @@ locals {
       prohibit_internet_ingress     = true
     }
   }
-  # Stateful SQL*Net only; the Bastion endpoint is not a member of client_nsg.
+  # OCI checks Object Storage access when launching a DB system.
+  object_storage_cidr = one([
+    for service in data.oci_core_services.regional.services : service.cidr_block
+    if endswith(service.cidr_block, "-objectstorage")
+  ])
   db_security_rules = [
     { name = "client-sqlnet", direction = "INGRESS", protocol = "6", stateless = false, source = module.client_nsg.nsg_id, source_type = "NETWORK_SECURITY_GROUP", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
     { name = "redo-ingress", direction = "INGRESS", protocol = "6", stateless = false, source = local.db_subnet_cidr, source_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
-    { name = "redo-egress", direction = "EGRESS", protocol = "6", stateless = false, destination = local.db_subnet_cidr, destination_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } }
+    { name = "redo-egress", direction = "EGRESS", protocol = "6", stateless = false, destination = local.db_subnet_cidr, destination_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
+    {
+      name             = "object-storage-https"
+      direction        = "EGRESS"
+      protocol         = "6"
+      stateless        = false
+      destination      = local.object_storage_cidr
+      destination_type = "SERVICE_CIDR_BLOCK"
+      tcp_options      = { destination_port_range = { min = 443, max = 443 } }
+    }
   ]
   client_security_rules = [
     { name = "bastion-ssh", direction = "INGRESS", protocol = "6", source = local.client_subnet_cidr, source_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 22, max = 22 } } },

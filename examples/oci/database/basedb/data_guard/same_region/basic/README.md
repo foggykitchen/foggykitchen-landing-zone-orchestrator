@@ -1,6 +1,6 @@
 # OCI BaseDB Data Guard — Same Region — Basic Example
 
-**New pattern; mocked tests only; live acceptance pending.** Target release: orchestrator v2.4.0. No deployment, tenancy plan, SQL verification or cleanup was executed for this implementation.
+**Live acceptance pending.** Target release: orchestrator v2.4.0. On 2026-12-15 in Frankfurt, the initial deployment created the network, client, Bastion and Managed SSH session. OCI rejected the primary DB launch because the DB subnet could not reach Object Storage.
 
 One existing compartment, one OCI region and one VCN contain two private subnets, a private Oracle Linux 9 validation host, OCI Bastion Service and a PRIMARY/physical STANDBY BaseDB pair. OpenTofu >= 1.11.0; OCI >= 9.12.1, < 10.0.0. Existing [single-primary private access](../../../private_access/basic/README.md) behavior is unchanged.
 
@@ -40,13 +40,16 @@ All TCP rules are stateful; established response traffic needs no separate rule.
 | Bastion endpoint in client subnet | Client host | TCP/22; subnet list supplies endpoint egress, client NSG supplies ingress |
 | Client NSG | DB NSG | TCP/1521 only |
 | DB subnet | DB subnet, both directions | TCP/1521 redo ingress and egress |
+| DB NSG | Regional Object Storage | Stateful TCP/443 egress through the Service Gateway |
 | Client host | Internet / OCI services | TCP/443 through NAT / SGW |
 | VCN | Client host | ICMP type 3/code 4 for PMTUD |
 | Client / Bastion | DB TCP/22 | **Denied** |
 
-The DB NSG has **exactly three rules**: client-NSG TCP/1521 ingress, DB-subnet TCP/1521 ingress, DB-subnet TCP/1521 egress. It grants no SSH, HTTPS or ICMP. Bastion targets only the client; direct Bastion port forwarding to a DB is not part of this design. Security-list rules are additive and apply to the client host too, but do not grant any DB ingress.
+The DB NSG allows three stateful TCP/1521 rules for client SQL*Net and redo, plus one TCP/443 egress rule for regional Object Storage. OCI checks Object Storage access during DB system creation even with automatic backups disabled. The pattern resolves the regional Object Storage service CIDR (for example, `oci-fra-objectstorage`) and routes that traffic through the Service Gateway. Vault reachability, patching and backups require separate verification. Bastion targets the client only.
 
-**Before live acceptance:** the narrow DB policy intentionally differs from upstream example 02, which also permitted DB SSH/HTTPS/PMTUD. DB-agent, patch/backup and Vault connectivity under this exact policy are **UNVERIFIED**. In particular, it does not authorize outbound HTTPS to Vault endpoints. Do not treat NAT/SGW routes as proof those paths work or silently broaden the three DB NSG rules. Resolve any required service access in a separate reviewed decision before a live deployment, especially with CMK or backups.
+**Frankfurt provisioning observation (2026-12-15).** With `auto_backup_enabled: false`, the first PRIMARY `LaunchDbSystem` returned HTTP 400, reporting that the subnet could not access Object Storage. The Service Gateway and route already existed. After adding stateful TCP/443 egress to `oci-fra-objectstorage`, OCI accepted the retry and the primary entered `PROVISIONING`. This check occurred before the Data Guard association was requested.
+
+The association requests a physical standby for the primary database ID. The payload supplies no backup OCID or bucket. Whether the managed service internally stages a backup in regional Object Storage to seed this standby is unverified. Oracle also documents a manual BaseDB procedure that duplicates the active primary over the network. Ongoing redo transport uses TCP/1521 between the DB systems. See [managed BaseDB Data Guard](https://docs.oracle.com/en/cloud/paas/base-database/guide/dg-about.html) and [Oracle's manual standby procedure](https://docs.oracle.com/en/cloud/paas/base-database/guide/dg-dbcli.html).
 
 ## Files and pinned modules
 
@@ -84,7 +87,7 @@ The dynamic group must cover all intended primary and standby nodes without gran
 
 CMK + Data Guard, including both-node IAM, Vault endpoint reachability under the exact DB NSG policy, key operations and lifecycle behavior, remains **UNVERIFIED / not live-tested**. Leave CMK disabled until these prerequisites have been reviewed. Adding or changing any CMK field on an existing DB system forces replacement; these inputs are not an in-place migration or rotation workflow.
 
-## Deployment procedure — NOT executed
+## Deployment procedure
 
 The following is an operator procedure for a **later separately approved** deployment. Installing modules and mocked testing does not authorize cloud provisioning.
 
@@ -182,7 +185,7 @@ python3 scripts/check-module-refs.py
 
 All test runs are `command = plan` with mocked OCI/TLS/time providers. They cover topology, exact DB NSG rules, placement/guardrails, edition/CIDR rejection, CMK, cleanup and exact output contracts. A read-only fixture symlinks the production primary output block to exercise PDB service extraction without provisioning dependencies. `tests/check-plan.py` checks actual planned child resources, including CMK on PRIMARY only and cleanup metadata. Fixture modules under `tests/` are excluded from deployable-example discovery.
 
-**New pattern; mocked tests only; live acceptance pending.** No switchover/failover automation, Active Data Guard, cross-region DR, schema bootstrap or app account is included. `role = PRIMARY/STANDBY` specifies creation, not an operational role transition. CMK+DG, service egress under this strict policy, standby CDB access, Bastion readiness and actual cleanup remain unverified in this composition. Historical upstream evidence is linked without attributing it to this PR.
+**Live acceptance pending.** No switchover/failover automation, Active Data Guard, cross-region DR, schema bootstrap or app account is included. `role = PRIMARY/STANDBY` specifies creation, not an operational role transition. CMK+DG, service egress under this strict policy, standby CDB access, Bastion readiness and actual cleanup remain unverified in this composition. Historical upstream evidence is linked without attributing it to this PR.
 
 ---
 

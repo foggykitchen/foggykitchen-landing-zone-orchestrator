@@ -1,11 +1,11 @@
 # Orchestrator v2.4.0 — release draft
 
-**New pattern; mocked tests only; live acceptance pending.** This implementation PR does not authorize a live tenancy plan, apply, destroy, tag or release.
+**Live acceptance pending.** The initial Frankfurt DB launch returned HTTP 400 because OCI could not reach Object Storage from the database subnet.
 
 ## Added
 
 - `patterns/oci/basedb_data_guard_same_region` and `examples/oci/database/basedb/data_guard/same_region/basic`: existing compartment, one VCN/region, two private subnets, NAT/SGW, private OL9 client and client-only OCI Bastion Managed SSH.
-- BaseDB v0.2.1 PRIMARY + physical STANDBY, EE, MAXIMUM_PERFORMANCE/ASYNC, ADG off, distinct AD/FD placement, three stateful DB TCP/1521 rules and no DB SSH, IGW or public IPs.
+- BaseDB v0.2.1 PRIMARY + physical STANDBY, EE, MAXIMUM_PERFORMANCE/ASYNC, ADG off, distinct AD/FD placement, three stateful DB TCP/1521 rules, TCP/443 egress to regional Object Storage and no DB SSH, IGW or public IPs.
 - Optional existing PRIMARY CMK with pair/version guardrails and external IAM prerequisite. Same-region key inheritance; no Vault/key/IAM creation or secret reads. CMK+DG and Vault reachability under the strict DB policy remain UNVERIFIED and disabled by default.
 - Default-off standby cleanup with blueprint-compatible payload; exact primary/standby output contracts and normalized primary PDB service. No standby PDB service or switchover automation.
 - Plan-only mocked topology/security/placement/CMK/cleanup/output tests, production-output fixture for PDB parsing, and planned-resource assertions. Test fixture roots are excluded from deployable-example discovery.

@@ -1,13 +1,7 @@
 data "oci_identity_availability_domains" "this" {
   compartment_id = local.tenancy_ocid
 }
-data "oci_core_services" "osn" {
-  filter {
-    name   = "name"
-    values = ["All .* Services In Oracle Services Network"]
-    regex  = true
-  }
-}
+data "oci_core_services" "regional" {}
 
 resource "terraform_data" "guardrails" {
   lifecycle {

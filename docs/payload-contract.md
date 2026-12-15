@@ -977,7 +977,7 @@ Outputs: `basedb_private_access` (IDs, private IPs, password-free CDB connection
 
 ### OCI BaseDB Data Guard Same Region
 
-`patterns/oci/basedb_data_guard_same_region` is a new v2.4.0 contract. **New pattern; mocked tests only; live acceptance pending.** It uses the same four runtime inputs and secret/template boundary as BaseDB private access above. Cloud identity, existing compartment, explicit `database_version`, password placeholder, one SSH key, Bastion allow-list/TTL and client shape/cloud-init fields retain those types and requirements. Network CIDRs must be nonoverlapping IPv4 subnets contained in the VCN.
+`patterns/oci/basedb_data_guard_same_region` is a new v2.4.0 contract. **Live acceptance pending.** It uses the same four runtime inputs and secret/template boundary as BaseDB private access above. Cloud identity, existing compartment, explicit `database_version`, password placeholder, one SSH key, Bastion allow-list/TTL and client shape/cloud-init fields retain those types and requirements. Network CIDRs must be nonoverlapping IPv4 subnets contained in the VCN.
 
 | Key | Type | Required / default |
 | --- | --- | --- |
@@ -1005,9 +1005,9 @@ Outputs: `basedb_private_access` (IDs, private IPs, password-free CDB connection
 | `compatibility.orchestrator` | string | Example `v2.4.0` |
 | `compatibility.modules` | map(string) | basedb v0.2.1, vcn v0.3.0, nsg v0.2.0, compute v0.3.0, bastion-service v0.2.0 |
 
-Bastion name defaults to `fkbasedbdgbastion`; the example explicitly uses `fkbasedbdgbastion`. The fixed VCN/subnet DNS labels generate `primary.fqdn`. Bastion targets the client only. DB rules allow client-NSG TCP/1521 ingress and DB-subnet TCP/1521 ingress/egress, all stateful, nothing else. The standby inherits database edition/version/key/SSH configuration; no CMK arguments are passed to STANDBY. Do not copy single-primary `availability_domain`, `fault_domains`, `display_name` or `hostname` keys into this contract; use the primary/standby keys above.
+Bastion name defaults to `fkbasedbdgbastion`; the example explicitly uses `fkbasedbdgbastion`. The fixed VCN/subnet DNS labels generate `primary.fqdn`. Bastion targets the client only. DB rules allow client-NSG TCP/1521 ingress and DB-subnet TCP/1521 ingress/egress, and TCP/443 egress to regional Object Storage, all stateful. The standby inherits database edition/version/key/SSH configuration; no CMK arguments are passed to STANDBY. Do not copy single-primary `availability_domain`, `fault_domains`, `display_name` or `hostname` keys into this contract; use the primary/standby keys above.
 
-CMK requires external IAM for both node identities, and adding/changing encryption forces replacement. No Vault/key/IAM resources or secret reads are created. Oracle supports DG with OCI Vault, but Vault reachability and CMK+DG under this strict policy are **UNVERIFIED**: the DB NSG has no HTTPS grant. Keep encryption omitted until separately reviewed. See the [example IAM prerequisites](../examples/oci/database/basedb/data_guard/same_region/basic/README.md#optional-cmk--not-live-tested-with-data-guard).
+CMK requires external IAM for both node identities, and adding/changing encryption forces replacement. No Vault/key/IAM resources or secret reads are created. Oracle supports DG with OCI Vault, but Vault reachability and CMK+DG under this strict policy are **UNVERIFIED**: the DB NSG grants HTTPS only to regional Object Storage. Keep encryption omitted until separately reviewed. See the [example IAM prerequisites](../examples/oci/database/basedb/data_guard/same_region/basic/README.md#optional-cmk--not-live-tested-with-data-guard).
 
 Cleanup uses the blueprint object shape; region is derived from nonempty `cloud.workload_region`. Enabling requires Bash, OCI CLI, authenticated default credentials or the named profile, database delete/read permissions, and a prior approved apply to record the setting. Static guards check region/profile, not installed tools or credentials. Historical upstream example 02 terminated in one destroy without the hook, so default remains off. This new pattern has not been destroyed live.
 
