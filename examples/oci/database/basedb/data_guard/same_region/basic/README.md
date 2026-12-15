@@ -49,6 +49,8 @@ The DB NSG allows three stateful TCP/1521 rules for client SQL*Net and redo, plu
 
 **Frankfurt provisioning observation (2026-12-15).** With `auto_backup_enabled: false`, the first PRIMARY `LaunchDbSystem` returned HTTP 400, reporting that the subnet could not access Object Storage. The Service Gateway and route already existed. After adding stateful TCP/443 egress to `oci-fra-objectstorage`, OCI accepted the retry and the primary entered `PROVISIONING`. This check occurred before the Data Guard association was requested.
 
+The retry ended after about 65 minutes. OCI reported `FAILED` for the primary DB system, its node and the create work request. The last provisioning message was “Configuring DB system compute resources”, followed by “Cleaning up” and a generic launch error. OpenTofu recorded the DB system as tainted. Standby creation did not start. The failure did not identify a blocked endpoint or establish a root cause. Before retrying, inspect the failed resource, contact Oracle Support using the work request ID, and review any planned replacement.
+
 The association requests a physical standby for the primary database ID. The payload supplies no backup OCID or bucket. Whether the managed service internally stages a backup in regional Object Storage to seed this standby is unverified. Oracle also documents a manual BaseDB procedure that duplicates the active primary over the network. Ongoing redo transport uses TCP/1521 between the DB systems. See [managed BaseDB Data Guard](https://docs.oracle.com/en/cloud/paas/base-database/guide/dg-about.html) and [Oracle's manual standby procedure](https://docs.oracle.com/en/cloud/paas/base-database/guide/dg-dbcli.html).
 
 ## Files and pinned modules
