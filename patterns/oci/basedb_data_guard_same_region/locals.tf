@@ -25,8 +25,10 @@ locals {
     kms_key_id         = try(local.basedb.encryption.kms_key_id, null)
     kms_key_version_id = try(local.basedb.encryption.kms_key_version_id, null)
   }
-  ad_names   = [for ad in data.oci_identity_availability_domains.this.availability_domains : ad.name]
-  primary_ad = coalesce(try(local.basedb.primary_ad, null), local.ad_names[0])
+  ad_names = [for ad in data.oci_identity_availability_domains.this.availability_domains : ad.name]
+  # Match the Frankfurt AD-3/AD-1 placement recorded by example 02. AD names have tenancy prefixes.
+  frankfurt_ad3 = one([for ad in local.ad_names : ad if endswith(ad, "-AD-3") && local.workload_region == "eu-frankfurt-1"])
+  primary_ad    = coalesce(try(local.basedb.primary_ad, null), local.frankfurt_ad3, local.ad_names[0])
   # Prefer the next AD after the selected primary; in a one-AD region both use it.
   standby_ad           = coalesce(try(local.basedb.standby_ad, null), local.ad_names[(try(index(local.ad_names, local.primary_ad), 0) + 1) % length(local.ad_names)])
   primary_fault_domain = coalesce(try(local.basedb.primary_fault_domain, null), "FAULT-DOMAIN-1")
@@ -40,9 +42,9 @@ locals {
   compartment_ocid   = local.cloud.compartment_ocid
   defined_tags       = try(local.landing_zone.defined_tags, {})
   freeform_tags      = try(local.landing_zone.freeform_tags, {})
-  vcn_cidr           = try(local.network.vcn_cidr, "10.160.0.0/16")
-  client_subnet_cidr = try(local.network.client_subnet_cidr, "10.160.10.0/24")
-  db_subnet_cidr     = try(local.network.db_subnet_cidr, "10.160.20.0/24")
+  vcn_cidr           = try(local.network.vcn_cidr, "10.30.0.0/16")
+  client_subnet_cidr = try(local.network.client_subnet_cidr, "10.30.0.0/24")
+  db_subnet_cidr     = try(local.network.db_subnet_cidr, "10.30.1.0/24")
 
 
   client_name             = try(local.client.name, "${local.project_name}-client")
@@ -76,30 +78,21 @@ locals {
       prohibit_internet_ingress     = true
     }
   }
-  # OCI checks Object Storage access when launching a DB system.
-  object_storage_cidr = one([
-    for service in data.oci_core_services.regional.services : service.cidr_block
-    if endswith(service.cidr_block, "-objectstorage")
-  ])
   db_security_rules = [
-    { name = "client-sqlnet", direction = "INGRESS", protocol = "6", stateless = false, source = module.client_nsg.nsg_id, source_type = "NETWORK_SECURITY_GROUP", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
-    { name = "redo-ingress", direction = "INGRESS", protocol = "6", stateless = false, source = local.db_subnet_cidr, source_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
-    { name = "redo-egress", direction = "EGRESS", protocol = "6", stateless = false, destination = local.db_subnet_cidr, destination_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
-    {
-      name             = "object-storage-https"
-      direction        = "EGRESS"
-      protocol         = "6"
-      stateless        = false
-      destination      = local.object_storage_cidr
-      destination_type = "SERVICE_CIDR_BLOCK"
-      tcp_options      = { destination_port_range = { min = 443, max = 443 } }
-    }
+    { name = "client-ssh", direction = "INGRESS", protocol = "6", source = local.client_subnet_cidr, source_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 22, max = 22 } } },
+    { name = "client-sqlnet", direction = "INGRESS", protocol = "6", source = local.client_subnet_cidr, source_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
+    { name = "redo-ingress", direction = "INGRESS", protocol = "6", source = local.db_subnet_cidr, source_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
+    { name = "redo-egress", direction = "EGRESS", protocol = "6", destination = local.db_subnet_cidr, destination_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
+    { name = "https", direction = "EGRESS", protocol = "6", destination = "0.0.0.0/0", destination_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 443, max = 443 } } },
+    { name = "pmtud", direction = "INGRESS", protocol = "1", source = "0.0.0.0/0", source_type = "CIDR_BLOCK", icmp_options = { type = 3, code = 4 } }
   ]
+  # Managed SSH originates at the endpoint in the private client subnet.
   client_security_rules = [
     { name = "bastion-ssh", direction = "INGRESS", protocol = "6", source = local.client_subnet_cidr, source_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 22, max = 22 } } },
-    { name = "db-sqlnet", direction = "EGRESS", protocol = "6", destination = module.db_nsg.nsg_id, destination_type = "NETWORK_SECURITY_GROUP", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
+    { name = "db-ssh", direction = "EGRESS", protocol = "6", destination = local.db_subnet_cidr, destination_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 22, max = 22 } } },
+    { name = "db-sqlnet", direction = "EGRESS", protocol = "6", destination = local.db_subnet_cidr, destination_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 1521, max = 1521 } } },
     { name = "https", direction = "EGRESS", protocol = "6", destination = "0.0.0.0/0", destination_type = "CIDR_BLOCK", tcp_options = { destination_port_range = { min = 443, max = 443 } } },
-    { name = "pmtud", direction = "INGRESS", protocol = "1", source = local.vcn_cidr, source_type = "CIDR_BLOCK", icmp_options = { type = 3, code = 4 } }
+    { name = "pmtud", direction = "INGRESS", protocol = "1", source = "0.0.0.0/0", source_type = "CIDR_BLOCK", icmp_options = { type = 3, code = 4 } }
   ]
   default_client_user_data = <<-EOT
     #cloud-config
@@ -117,7 +110,7 @@ locals {
           DNS: dig <database-hostname>
           Optional: install Oracle Instant Client SQL*Plus, then connect to the
           PDB service reported in primary.pdb_service. Enter passwords interactively.
-          DB SSH is intentionally denied. Standby PDBs are not application targets.
+          TCP/22 is permitted from this subnet to the DB nodes. Standby PDBs are not application targets.
           A successful TCP check does not prove SQL authentication.
   EOT
   client_user_data         = base64encode(coalesce(try(local.client.cloud_init_override, null), local.default_client_user_data))

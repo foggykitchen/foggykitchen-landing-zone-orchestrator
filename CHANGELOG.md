@@ -4,8 +4,8 @@
 
 ### Added
 
-- Same-region OCI BaseDB Data Guard pattern and basic example: private PRIMARY/STANDBY EE systems, AD/FD separation, client-only Bastion Managed SSH, stateful DB TCP/1521 rules and TCP/443 egress to regional Object Storage, NAT/Service Gateway and no public IPs/IGW.
-- Optional existing PRIMARY CMK (external IAM required; not live-tested with DG) and default-off standby cleanup; exact primary/standby output contracts and quoted SQL*Plus/negative SSH verification hints.
+- Same-region OCI BaseDB Data Guard pattern and basic example: private PRIMARY/STANDBY EE systems, AD/FD separation, client-only Bastion Managed SSH, example 02 DB/client rules and Frankfurt AD-3/AD-1 placement, NAT/Service Gateway and no public IPs/IGW.
+- Optional existing PRIMARY CMK (external IAM required; not live-tested with DG) and default-off standby cleanup; exact primary/standby output contracts and quoted SQL*Plus and private SSH listener checks.
 - Mocked topology, placement, guardrail, CMK, cleanup and PDB service fixtures; exclude test fixtures from deployable-example discovery.
 - Payload contract, indexes and [v2.4.0 release draft](docs/release-v2.4.0.md). Existing single-primary behavior is unchanged.
 

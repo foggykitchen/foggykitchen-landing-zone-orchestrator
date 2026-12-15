@@ -1,7 +1,6 @@
 data "oci_identity_availability_domains" "this" {
   compartment_id = local.tenancy_ocid
 }
-data "oci_core_services" "regional" {}
 
 resource "terraform_data" "guardrails" {
   lifecycle {
@@ -111,7 +110,7 @@ module "client_host" {
   subnet_id                = module.vcn.subnet_ids["client_private"]
   nsg_ids                  = [module.client_nsg.nsg_id]
   deployment_mode          = "instance"
-  shape                    = try(local.client.shape, "VM.Standard.E5.Flex")
+  shape                    = try(local.client.shape, "VM.Standard.E4.Flex")
   operating_system         = try(local.client.operating_system, "Oracle Linux")
   operating_system_version = try(local.client.operating_system_version, "9")
   shape_config             = try(local.client.shape_config, { ocpus = 1, memory_in_gbs = 8 })

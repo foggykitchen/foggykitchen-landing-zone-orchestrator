@@ -982,11 +982,11 @@ Outputs: `basedb_private_access` (IDs, private IPs, password-free CDB connection
 | Key | Type | Required / default |
 | --- | --- | --- |
 | `landing_zone.name` | string | `fk-oci-basedb-dg-same-region-dev` |
-| `architecture.network.vcn_cidr` | IPv4 CIDR string | `10.160.0.0/16` |
-| `architecture.network.client_subnet_cidr`, `db_subnet_cidr` | IPv4 CIDR string | `10.160.10.0/24`, `10.160.20.0/24` |
+| `architecture.network.vcn_cidr` | IPv4 CIDR string | `10.30.0.0/16` |
+| `architecture.network.client_subnet_cidr`, `db_subnet_cidr` | IPv4 CIDR string | `10.30.0.0/24`, `10.30.1.0/24` |
 | `data.basedb.primary_display_name`, `standby_display_name` | string | `<landing_zone.name>-primary`, `<landing_zone.name>-standby` |
 | `data.basedb.primary_hostname`, `standby_hostname` | string | `fkprimary`, `fkstandby` |
-| `data.basedb.primary_ad` | string or null | First regional AD; explicit value must belong to region |
+| `data.basedb.primary_ad` | string or null | Frankfurt AD-3 when available, otherwise first regional AD; explicit value must belong to region |
 | `data.basedb.standby_ad` | string or null | Next AD after primary, wrapping to first; same AD in a one-AD region |
 | `data.basedb.primary_fault_domain`, `standby_fault_domain` | string or null | `FAULT-DOMAIN-1`, `FAULT-DOMAIN-2`; valid labels 1–3; same AD+FD rejected |
 | `data.basedb.database_edition` | string | `ENTERPRISE_EDITION`; Standard rejected; EE HIGH/EXTREME PERFORMANCE also accepted |
@@ -1005,11 +1005,11 @@ Outputs: `basedb_private_access` (IDs, private IPs, password-free CDB connection
 | `compatibility.orchestrator` | string | Example `v2.4.0` |
 | `compatibility.modules` | map(string) | basedb v0.2.1, vcn v0.3.0, nsg v0.2.0, compute v0.3.0, bastion-service v0.2.0 |
 
-Bastion name defaults to `fkbasedbdgbastion`; the example explicitly uses `fkbasedbdgbastion`. The fixed VCN/subnet DNS labels generate `primary.fqdn`. Bastion targets the client only. DB rules allow client-NSG TCP/1521 ingress and DB-subnet TCP/1521 ingress/egress, and TCP/443 egress to regional Object Storage, all stateful. The standby inherits database edition/version/key/SSH configuration; no CMK arguments are passed to STANDBY. Do not copy single-primary `availability_domain`, `fault_domains`, `display_name` or `hostname` keys into this contract; use the primary/standby keys above.
+Bastion name defaults to `fkbasedbdgbastion`; the example explicitly uses `fkbasedbdgbastion`. The fixed VCN/subnet DNS labels generate `primary.fqdn`. Bastion targets the client only. The six stateful DB NSG rules allow TCP/22 and TCP/1521 from the client subnet, TCP/1521 ingress and egress within the DB subnet, outbound TCP/443 to 0.0.0.0/0, and inbound ICMP type 3/code 4 from 0.0.0.0/0 for path MTU discovery. The private routes send regional OCI services through the Service Gateway and other HTTPS traffic through NAT. The standby inherits database edition/version/key/SSH configuration; no CMK arguments are passed to STANDBY. Do not copy single-primary `availability_domain`, `fault_domains`, `display_name` or `hostname` keys into this contract; use the primary/standby keys above.
 
-CMK requires external IAM for both node identities, and adding/changing encryption forces replacement. No Vault/key/IAM resources or secret reads are created. Oracle supports DG with OCI Vault, but Vault reachability and CMK+DG under this strict policy are **UNVERIFIED**: the DB NSG grants HTTPS only to regional Object Storage. Keep encryption omitted until separately reviewed. See the [example IAM prerequisites](../examples/oci/database/basedb/data_guard/same_region/basic/README.md#optional-cmk--not-live-tested-with-data-guard).
+CMK requires external IAM for both node identities, and adding/changing encryption forces replacement. No Vault/key/IAM resources or secret reads are created. Oracle supports DG with OCI Vault, but Vault reachability and CMK+DG are **UNVERIFIED** for this composition. Keep encryption omitted until separately reviewed. See the [example IAM prerequisites](../examples/oci/database/basedb/data_guard/same_region/basic/README.md#optional-cmk--not-live-tested-with-data-guard).
 
-Cleanup uses the blueprint object shape; region is derived from nonempty `cloud.workload_region`. Enabling requires Bash, OCI CLI, authenticated default credentials or the named profile, database delete/read permissions, and a prior approved apply to record the setting. Static guards check region/profile, not installed tools or credentials. Historical upstream example 02 terminated in one destroy without the hook, so default remains off. This new pattern has not been destroyed live.
+Cleanup uses the blueprint object shape; region is derived from nonempty `cloud.workload_region`. Enabling requires Bash, OCI CLI, authenticated default credentials or the named profile, database delete/read permissions, and a prior approved apply to record the setting. Static guards check region/profile, not installed tools or credentials. Historical upstream example 02 terminated in one destroy without the hook, so default remains off. The failed primary and its network were removed in Frankfurt. Successful pair cleanup remains pending.
 
 Output objects have exact keys:
 

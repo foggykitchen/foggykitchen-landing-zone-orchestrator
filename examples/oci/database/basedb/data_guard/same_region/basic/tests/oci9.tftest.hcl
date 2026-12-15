@@ -115,12 +115,8 @@ run "multi_ad_security" {
     error_message = "No workload public IP, Internet Gateway or default security list is allowed."
   }
   assert {
-    condition     = length(local.db_security_rules) == 4 && alltrue([for rule in slice(local.db_security_rules, 0, 3) : rule.protocol == "6" && !rule.stateless && rule.tcp_options.destination_port_range.min == 1521 && rule.tcp_options.destination_port_range.max == 1521]) && local.db_security_rules[0].source == module.client_nsg.nsg_id && local.db_security_rules[0].source_type == "NETWORK_SECURITY_GROUP" && local.db_security_rules[0].direction == "INGRESS" && local.db_security_rules[1].source == local.db_subnet_cidr && local.db_security_rules[1].source_type == "CIDR_BLOCK" && local.db_security_rules[1].direction == "INGRESS" && local.db_security_rules[2].destination == local.db_subnet_cidr && local.db_security_rules[2].destination_type == "CIDR_BLOCK" && local.db_security_rules[2].direction == "EGRESS"
-    error_message = "DB NSG permits exactly client-NSG SQL*Net and intra-DB redo rules on port 1521."
-  }
-  assert {
-    condition     = length(local.client_security_rules) == 4 && local.client_security_rules[1].destination == module.db_nsg.nsg_id && local.client_security_rules[1].destination_type == "NETWORK_SECURITY_GROUP" && alltrue([for rule in local.client_security_rules : try(rule.direction == "INGRESS" ? rule.source != "0.0.0.0/0" : true, false)])
-    error_message = "Client SQL*Net must target the DB NSG, with no public ingress or DB SSH grant."
+    condition     = length(local.db_security_rules) == 6 && length(local.client_security_rules) == 5
+    error_message = "Use the six DB and five client rules from example 02. The plan checker verifies all protocol, CIDR and port fields."
   }
 }
 run "single_ad_distinct_fd" {
@@ -133,6 +129,22 @@ run "single_ad_distinct_fd" {
   assert {
     condition     = local.primary_ad == local.standby_ad && local.primary_fault_domain == "FAULT-DOMAIN-1" && local.standby_fault_domain == "FAULT-DOMAIN-2"
     error_message = "Single-AD placement requires separated fault domains."
+  }
+}
+run "frankfurt_reference_placement" {
+  command = plan
+  module { source = "../../../../../../../patterns/oci/basedb_data_guard_same_region" }
+  override_data {
+    target = data.oci_identity_availability_domains.this
+    values = { availability_domains = [
+      { compartment_id = "mock", id = "ad1", name = "MOCK:EU-FRANKFURT-1-AD-1" },
+      { compartment_id = "mock", id = "ad2", name = "MOCK:EU-FRANKFURT-1-AD-2" },
+      { compartment_id = "mock", id = "ad3", name = "MOCK:EU-FRANKFURT-1-AD-3" }
+    ] }
+  }
+  assert {
+    condition     = endswith(local.primary_ad, "-AD-3") && endswith(local.standby_ad, "-AD-1") && local.primary_fault_domain == "FAULT-DOMAIN-1" && local.standby_fault_domain == "FAULT-DOMAIN-2"
+    error_message = "Frankfurt defaults must reproduce example 02's live placement."
   }
 }
 run "reject_same_placement" {

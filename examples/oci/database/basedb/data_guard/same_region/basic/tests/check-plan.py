@@ -52,28 +52,37 @@ def check(path):
         require(session['target_resource_details'][0]['target_resource_id'] == client['id'],
                 'Bastion must target only the client.')
 
-        db_id = one('oci_core_network_security_group', '.db_nsg.')['id']
-        client_id = one('oci_core_network_security_group', '.client_nsg.')['id']
-        rules = [r['change']['after'] for r in resources
-                 if r['type'] == 'oci_core_network_security_group_security_rule' and
-                 '.db_nsg.' in r['address']]
-        require(len(rules) == 4, 'DB NSG must have exactly four rules.')
-        actual = set()
-        for rule in rules:
-            port = rule['tcp_options'][0]['destination_port_range'][0]
-            require(rule['network_security_group_id'] == db_id and rule['protocol'] == '6' and
-                    rule['stateless'] is False and port['min'] == port['max'],
-                    'DB NSG rules require stateful TCP and a single destination port.')
-            direction = rule['direction']
-            side = 'source' if direction == 'INGRESS' else 'destination'
-            actual.add((direction, rule[side + '_type'], rule[side], port['min']))
-        require(actual == {('INGRESS', 'NETWORK_SECURITY_GROUP', client_id, 1521),
-                           ('INGRESS', 'CIDR_BLOCK', '10.160.20.0/24', 1521),
-                           ('EGRESS', 'CIDR_BLOCK', '10.160.20.0/24', 1521),
-                           ('EGRESS', 'SERVICE_CIDR_BLOCK', 'oci-fra-objectstorage', 443)}, 'Unexpected DB NSG source/destination.')
-        client_rule = one('oci_core_network_security_group_security_rule', '.client_nsg.oci_core_network_security_group_security_rule.this["db-sqlnet"]')
-        require(client_rule['destination'] == db_id and
-                client_rule['destination_type'] == 'NETWORK_SECURITY_GROUP', 'Client must target DB NSG.')
+        def check_rules(module, expected):
+            nsg_id = one('oci_core_network_security_group', f'.{module}.')['id']
+            rules = [r['change']['after'] for r in resources
+                     if r['type'] == 'oci_core_network_security_group_security_rule' and
+                     f'.{module}.' in r['address']]
+            actual = set()
+            for rule in rules:
+                direction = rule['direction']
+                side = 'source' if direction == 'INGRESS' else 'destination'
+                require(rule['network_security_group_id'] == nsg_id and not rule['stateless']
+                        and rule[side + '_type'] == 'CIDR_BLOCK', 'Expected a stateful CIDR rule.')
+                if rule['protocol'] == '6':
+                    port = rule['tcp_options'][0]['destination_port_range'][0]
+                    require(port['min'] == port['max'], 'Expected a single TCP port.')
+                    service = port['min']
+                else:
+                    icmp = rule['icmp_options'][0]
+                    require(rule['protocol'] == '1' and (icmp['type'], icmp['code']) == (3, 4),
+                            'Expected ICMP fragmentation needed.')
+                    service = 'PMTUD'
+                actual.add((direction, rule[side], service))
+            require(len(rules) == len(expected) and actual == expected,
+                    f'{module}: rules differ from the reference topology.')
+
+        db, client_net, any_ipv4 = '10.30.1.0/24', '10.30.0.0/24', '0.0.0.0/0'
+        check_rules('db_nsg', {('INGRESS', client_net, 22), ('INGRESS', client_net, 1521),
+                               ('INGRESS', db, 1521), ('EGRESS', db, 1521),
+                               ('EGRESS', any_ipv4, 443), ('INGRESS', any_ipv4, 'PMTUD')})
+        check_rules('client_nsg', {('INGRESS', client_net, 22), ('EGRESS', db, 22),
+                                   ('EGRESS', db, 1521), ('EGRESS', any_ipv4, 443),
+                                   ('INGRESS', any_ipv4, 'PMTUD')})
 
         config = plan['configuration']['root_module']
         if 'landing_zone' in config.get('module_calls', {}):

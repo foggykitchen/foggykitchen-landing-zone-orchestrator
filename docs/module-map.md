@@ -405,11 +405,11 @@ Providers: OCI `>= 9.12.1, < 10.0.0`, time `>= 0.9.0, < 1.0.0`; the example also
 | --- | --- | --- |
 | `terraform-oci-fk-basedb` | v0.2.1 ×2 | PRIMARY + physical STANDBY association, read-only database/PDB metadata; optional PRIMARY CMK, default-off standby cleanup |
 | `terraform-oci-fk-vcn` | v0.3.0 | One VCN, private client/DB subnets, NAT + all-services SGW; no IGW |
-| `terraform-oci-fk-nsg` | v0.2.0 ×2 | Client NSG and DB SQL/redo policy and regional Object Storage HTTPS egress |
+| `terraform-oci-fk-nsg` | v0.2.0 ×2 | Five client rules and six DB rules following reference example 02 |
 | `terraform-oci-fk-compute` | v0.3.0 | Private OL9 client and Bastion plugin |
 | `terraform-oci-fk-bastion-service` | v0.2.0 | Client-only Managed SSH |
 
-OpenTofu `>= 1.11.0`; OCI `>= 9.12.1, < 10.0.0`, time `>= 0.9.0, < 1.0.0`, example TLS `>= 4.0.0, < 5.0.0`. Both BaseDB modules map `oci.target = oci` in one workload region. The pattern creates no compartment, IAM, Vault, key or cross-region networking. CMK is PRIMARY-only, opt-in and not live-tested with DG. All pins are released tags. **Live acceptance pending.**
+OpenTofu `>= 1.11.0`; OCI `>= 9.12.1, < 10.0.0` (basic example pins `9.12.1`), time `>= 0.9.0, < 1.0.0`, example TLS `>= 4.0.0, < 5.0.0`. Both BaseDB modules map `oci.target = oci` in one workload region. The pattern creates no compartment, IAM, Vault, key or cross-region networking. CMK is PRIMARY-only, opt-in and not live-tested with DG. All pins are released tags. **Live acceptance pending.**
 
 ### `patterns/oci/adb_private_access`
 

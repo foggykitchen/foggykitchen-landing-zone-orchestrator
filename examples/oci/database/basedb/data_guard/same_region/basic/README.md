@@ -2,20 +2,36 @@
 
 **Live acceptance pending.** Target release: orchestrator v2.4.0. On 2026-12-15 in Frankfurt, the initial deployment created the network, client, Bastion and Managed SSH session. OCI rejected the primary DB launch because the DB subnet could not reach Object Storage.
 
-One existing compartment, one OCI region and one VCN contain two private subnets, a private Oracle Linux 9 validation host, OCI Bastion Service and a PRIMARY/physical STANDBY BaseDB pair. OpenTofu >= 1.11.0; OCI >= 9.12.1, < 10.0.0. Existing [single-primary private access](../../../private_access/basic/README.md) behavior is unchanged.
+One existing compartment, one OCI region and one VCN contain two private subnets, a private Oracle Linux 9 validation host, OCI Bastion Service and a PRIMARY/physical STANDBY BaseDB pair. OpenTofu >= 1.11.0; example OCI provider 9.12.1. Existing [single-primary private access](../../../private_access/basic/README.md) behavior is unchanged.
 
 ## Architecture Overview
 
-<img src="images/oci_basedb_data_guard_same_region_basic_architecture.jpg" alt="Private client and primary DB in AD1, with a physical standby in AD2" width="900"/>
+The Frankfurt configuration follows the [tested BaseDB module example 02](https://github.com/foggykitchen/terraform-oci-fk-basedb/tree/v0.2.1/examples/02_same_region_data_guard). Use database version `23.26.4.0.0` from the supplied tfvars example and OCI provider `9.12.1`. Both DB systems and the validation VM have private addresses. The operator reaches the client through OCI Bastion Managed SSH.
 
-**Figure 1.** In the multi-AD configuration of `basedb_data_guard_same_region`, OCI Bastion provides Managed SSH access to the private client. The client connects to the primary on TCP/1521. The primary ships redo asynchronously to the physical standby across availability domains within the same private DB subnet.
+```mermaid
+flowchart LR
+    operator[Allow-listed operator] --> bastion[fkbasedbdgbastion]
+    subgraph vcn["Private VCN · 10.30.0.0/16"]
+        subgraph clients["Client subnet · 10.30.0.0/24"]
+            ep[Bastion endpoint] -->|SSH 22| client[fk-basedb-dg-client · AD-3]
+        end
+        subgraph db["DB subnet · 10.30.1.0/24"]
+            primary[fk-basedb-dg-primary · AD-3 / FD-1] -->|ASYNC redo 1521| standby[fk-basedb-dg-standby · AD-1 / FD-2]
+        end
+        client -->|SSH 22 and SQL*Net 1521| primary
+        client -->|SSH 22 and listener 1521| standby
+    end
+    bastion --> ep
+```
+
+**Figure 1.** Private access and database placement for the reference-aligned Frankfurt deployment. Regional OCI service traffic uses the Service Gateway. Other outbound HTTPS uses NAT.
 
 | Component | Default |
 | --- | --- |
-| VCN | `10.160.0.0/16`, DNS label `fkbasedbdg` |
-| Private client subnet | `10.160.10.0/24`, DNS label `client`; host and Bastion endpoint |
-| Private DB subnet | `10.160.20.0/24`, DNS label `database`; both DB systems |
-| Client | `fk-basedb-dg-client`, OL9, VM.Standard.E5.Flex, 1 OCPU / 8 GB |
+| VCN | `10.30.0.0/16`, DNS label `fkbasedbdg` |
+| Private client subnet | `10.30.0.0/24`, DNS label `client`; host and Bastion endpoint |
+| Private DB subnet | `10.30.1.0/24`, DNS label `database`; both DB systems |
+| Client | `fk-basedb-dg-client`, OL9, VM.Standard.E4.Flex, 1 OCPU / 8 GB |
 | Bastion | `fkbasedbdgbastion`, one optional Managed SSH session to the client |
 | Primary / standby | `fk-basedb-dg-primary` / `fk-basedb-dg-standby`, hostnames `fkprimary` / `fkstandby` |
 | Database / PDB | `FOGGYDB` / `FKPDB1`; explicit regional database version |
@@ -28,7 +44,7 @@ NAT and Service Gateway are routed from the private subnets. Security lists are 
 
 Separate ADs protect against an AD failure; separate FDs in a single AD provide narrower infrastructure fault isolation. This is HA inside one region, not protection from regional loss. ASYNC transport can lose unshipped redo; this configuration does not promise zero data loss or automatic application failover. For cross-region DR, see the [blueprint Data Guard design at v0.8.3](https://github.com/foggykitchen/foggykitchen-landing-zone-blueprint/tree/v0.8.3/examples/oci/database/basedb/data_guard/cross_region) (Professional access).
 
-Placement defaults to AD index 0 and the next AD (index 1 when present). Explicit `data.basedb.primary_ad` / `standby_ad` override discovery. Overriding only primary selects the next AD after it for standby. With one AD, FD1/FD2 are selected; `primary_fault_domain` / `standby_fault_domain` allow overrides. Same AD + same FD, invalid AD names and invalid FD labels are rejected.
+In Frankfurt, the default primary uses AD-3 when available and the standby uses the next AD (AD-1 for the three-AD deployment). Other regions default to the first and next AD. A single AD uses distinct fault domains. Explicit `data.basedb.primary_ad` / `standby_ad` override discovery. Overriding only primary selects the next AD after it for standby. With one AD, FD1/FD2 are selected; `primary_fault_domain` / `standby_fault_domain` allow overrides. Same AD + same FD, invalid AD names and invalid FD labels are rejected.
 
 ## Traffic matrix
 
@@ -38,18 +54,24 @@ All TCP rules are stateful; established response traffic needs no separate rule.
 | --- | --- | --- |
 | Allow-listed operator CIDR | OCI Bastion Service | Managed SSH, subject to IAM and session TTL |
 | Bastion endpoint in client subnet | Client host | TCP/22; subnet list supplies endpoint egress, client NSG supplies ingress |
-| Client NSG | DB NSG | TCP/1521 only |
-| DB subnet | DB subnet, both directions | TCP/1521 redo ingress and egress |
-| DB NSG | Regional Object Storage | Stateful TCP/443 egress through the Service Gateway |
-| Client host | Internet / OCI services | TCP/443 through NAT / SGW |
-| VCN | Client host | ICMP type 3/code 4 for PMTUD |
-| Client / Bastion | DB TCP/22 | **Denied** |
+| Client subnet | DB subnet | TCP/22 for administration and TCP/1521 for database listeners |
+| DB subnet | DB subnet | TCP/1521 in both directions for redo |
+| Client and DB systems | IPv4 destinations | TCP/443 egress, regional services via SGW and other destinations via NAT |
+| Any IPv4 source | Client and DB systems | ICMP type 3/code 4 for path MTU discovery |
 
-The DB NSG allows three stateful TCP/1521 rules for client SQL*Net and redo, plus one TCP/443 egress rule for regional Object Storage. OCI checks Object Storage access during DB system creation even with automatic backups disabled. The pattern resolves the regional Object Storage service CIDR (for example, `oci-fra-objectstorage`) and routes that traffic through the Service Gateway. Vault reachability, patching and backups require separate verification. Bastion targets the client only.
+The six stateful DB NSG rules allow TCP/22 and TCP/1521 from the client subnet, TCP/1521 ingress and egress within the DB subnet, outbound TCP/443 to 0.0.0.0/0, and inbound ICMP type 3/code 4 from 0.0.0.0/0 for path MTU discovery. The private routes send regional OCI services through the Service Gateway and other HTTPS traffic through NAT. The client NSG matches the five reference rules with one adaptation: SSH ingress uses the Bastion endpoint's private subnet as source. The operator's trusted public CIDR is enforced by Bastion. Both subnets exclude the default security list.
+
+<details><summary>Architecture diagram from the first Frankfurt attempt (historical CIDRs and placement)</summary>
+
+<img src="images/oci_basedb_data_guard_same_region_basic_architecture.jpg" alt="Earlier Frankfurt configuration" width="900"/>
+
+</details>
 
 **Frankfurt provisioning observation (2026-12-15).** With `auto_backup_enabled: false`, the first PRIMARY `LaunchDbSystem` returned HTTP 400, reporting that the subnet could not access Object Storage. The Service Gateway and route already existed. After adding stateful TCP/443 egress to `oci-fra-objectstorage`, OCI accepted the retry and the primary entered `PROVISIONING`. This check occurred before the Data Guard association was requested.
 
-The retry ended after about 65 minutes. OCI reported `FAILED` for the primary DB system, its node and the create work request. The last provisioning message was “Configuring DB system compute resources”, followed by “Cleaning up” and a generic launch error. OpenTofu recorded the DB system as tainted. Standby creation did not start. The failure did not identify a blocked endpoint or establish a root cause. Before retrying, inspect the failed resource, contact Oracle Support using the work request ID, and review any planned replacement.
+The retry ended after about 65 minutes. OCI reported `FAILED` for the primary DB system, its node and the create work request. The last provisioning message was “Configuring DB system compute resources”, followed by “Cleaning up” and a generic launch error. OpenTofu recorded the DB system as tainted. Standby creation did not start. The failure did not identify a blocked endpoint or establish a root cause. The failed primary was terminated and the remaining landing zone destroyed. OCI confirmed the DB system, client and boot volume terminated, and the Terraform state contained zero managed resources. The updated topology has separate live acceptance pending.
+
+**Reference-aligned plan (2026-12-15).** The Frankfurt plan using OCI 9.12.1 selected AD-3/FD-1 for PRIMARY and AD-1/FD-2 for STANDBY, with `23.26.4.0.0` Enterprise Edition, a private E4 client and eleven NSG rules. OpenTofu reported `30 to add, 0 to change, 0 to destroy`. The updated configuration has been planned and mock-tested. Live provisioning and SQL/redo verification remain pending.
 
 The association requests a physical standby for the primary database ID. The payload supplies no backup OCID or bucket. Whether the managed service internally stages a backup in regional Object Storage to seed this standby is unverified. Oracle also documents a manual BaseDB procedure that duplicates the active primary over the network. Ongoing redo transport uses TCP/1521 between the DB systems. See [managed BaseDB Data Guard](https://docs.oracle.com/en/cloud/paas/base-database/guide/dg-about.html) and [Oracle's manual standby procedure](https://docs.oracle.com/en/cloud/paas/base-database/guide/dg-dbcli.html).
 
@@ -87,7 +109,7 @@ Allow dynamic-group id <db_nodes_dynamic_group_ocid> to manage keys in compartme
 
 The dynamic group must cover all intended primary and standby nodes without granting unrelated workloads access. Allow IAM propagation; missing effective IAM causes creation failure. No grant to read secrets is needed by this pattern. See [Oracle key prerequisites](https://docs.oracle.com/en/cloud/paas/base-database/guide/key-about.html). The SYS/TDE wallet passwords must match between systems; the same sensitive runtime password is passed to both.
 
-CMK + Data Guard, including both-node IAM, Vault endpoint reachability under the exact DB NSG policy, key operations and lifecycle behavior, remains **UNVERIFIED / not live-tested**. Leave CMK disabled until these prerequisites have been reviewed. Adding or changing any CMK field on an existing DB system forces replacement; these inputs are not an in-place migration or rotation workflow.
+CMK + Data Guard, including both-node IAM, Vault endpoint reachability with these routes and NSGs, key operations and lifecycle behavior, remains **UNVERIFIED / not live-tested**. Leave CMK disabled until these prerequisites have been reviewed. Adding or changing any CMK field on an existing DB system forces replacement; these inputs are not an in-place migration or rotation workflow.
 
 ## Deployment procedure
 
@@ -113,7 +135,7 @@ tofu apply reviewed.tfplan
 
 ## Verification procedure — NOT executed
 
-On the operator workstation, read `primary`, `standby`, `data_guard`, `bastion`, `client_host`, `network` and `validation`. Use `bastion.session_ssh_command`, replacing key placeholders with your matching local key, to reach the client. Check the client cloud-init and Bastion plugin first. No direct DB SSH or public host is provided.
+On the operator workstation, read `primary`, `standby`, `data_guard`, `bastion`, `client_host`, `network` and `validation`. Use `bastion.session_ssh_command`, replacing key placeholders with your matching local key, to reach the client. Check the client cloud-init and Bastion plugin first. The private client subnet can reach DB nodes on TCP/22. Keep the private SSH key on the operator workstation.
 
 On the client:
 
@@ -155,15 +177,13 @@ from v$managed_standby order by process;
 EXIT
 ```
 
-Expect standby PHYSICAL STANDBY / MOUNTED, active MRP/RFS appropriate to the observation interval, and timestamped transport/apply observations. A point-in-time zero lag is not a guarantee. Queries follow the [blueprint DBA verification record](https://github.com/foggykitchen/foggykitchen-landing-zone-blueprint/blob/v0.8.3/examples/oci/database/basedb/data_guard/cross_region/README.md); its historical OS-authenticated DB-node access is not available here because DB SSH is denied. Remote CDB administrative connectivity is **pending live acceptance**; if unavailable, record the gap and stop rather than opening TCP/22 or treating OCI status as SQL proof.
-
-From the client, the negative probe must fail to connect:
+Expect standby PHYSICAL STANDBY / MOUNTED, active MRP/RFS appropriate to the observation interval, and timestamped transport/apply observations. A point-in-time zero lag is not a guarantee. Queries follow the [blueprint DBA verification record](https://github.com/foggykitchen/foggykitchen-landing-zone-blueprint/blob/v0.8.3/examples/oci/database/basedb/data_guard/cross_region/README.md). From the managed client session, check the private SSH listener as well:
 
 ```bash
-if nc -zv -w 5 <primary.fqdn> 22; then echo UNEXPECTED_ACCESS; else echo EXPECTED_DENIAL; fi
+nc -zv -w 5 <primary.fqdn> 22
 ```
 
-Also inspect the security/routing policy; a timeout alone is not proof of the intended control. Confirm both DB systems and associations are AVAILABLE and the recorded roles match expected placement. On the operator workstation, run an approved `tofu plan -detailed-exitcode`; require exit 0 / no changes before accepting lifecycle stability. None of these live steps was performed for this PR.
+Expect a successful TCP handshake. Authenticate separately with an authorized key for any node administration. Confirm both DB systems and associations are AVAILABLE and the recorded roles match expected placement. On the operator workstation, run an approved `tofu plan -detailed-exitcode`; require exit 0 / no changes before accepting lifecycle stability. None of these live steps was performed for this PR.
 
 ## Cleanup — later approval required
 
@@ -187,7 +207,7 @@ python3 scripts/check-module-refs.py
 
 All test runs are `command = plan` with mocked OCI/TLS/time providers. They cover topology, exact DB NSG rules, placement/guardrails, edition/CIDR rejection, CMK, cleanup and exact output contracts. A read-only fixture symlinks the production primary output block to exercise PDB service extraction without provisioning dependencies. `tests/check-plan.py` checks actual planned child resources, including CMK on PRIMARY only and cleanup metadata. Fixture modules under `tests/` are excluded from deployable-example discovery.
 
-**Live acceptance pending.** No switchover/failover automation, Active Data Guard, cross-region DR, schema bootstrap or app account is included. `role = PRIMARY/STANDBY` specifies creation, not an operational role transition. CMK+DG, service egress under this strict policy, standby CDB access, Bastion readiness and actual cleanup remain unverified in this composition. Historical upstream evidence is linked without attributing it to this PR.
+**Live acceptance pending.** No switchover/failover automation, Active Data Guard, cross-region DR, schema bootstrap or app account is included. `role = PRIMARY/STANDBY` specifies creation, not an operational role transition. CMK+DG, service egress in the revised topology, standby CDB access, Bastion readiness and actual cleanup remain unverified in this composition. Historical upstream evidence is linked without attributing it to this PR.
 
 ---
 

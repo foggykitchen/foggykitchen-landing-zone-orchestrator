@@ -335,7 +335,7 @@ This is a paid, single-primary baseline. Same-region Data Guard has a separate p
 
 [This pattern](../patterns/oci/basedb_data_guard_same_region/README.md) reuses the existing-compartment private client/Bastion model, adding a PRIMARY and physical STANDBY in one VCN and DB subnet. It selects different ADs when available, otherwise different FDs. EE, MAXIMUM_PERFORMANCE/ASYNC and ADG off are enforced. Both BaseDB provider aliases use the same region.
 
-The DB NSG contains three stateful TCP/1521 rules: ingress from the client NSG, and ingress/egress within the DB subnet for redo. A fourth rule permits TCP/443 egress to regional Object Storage through the Service Gateway. There is no DB SSH grant, IGW, public IP, DRG or RPC. Managed SSH targets only the client. Optional PRIMARY CMK and standby cleanup are disabled by default; IAM/Vault connectivity and remote standby DBA verification require live acceptance. No switchover automation is included.
+The six stateful DB NSG rules allow TCP/22 and TCP/1521 from the client subnet, TCP/1521 ingress and egress within the DB subnet, outbound TCP/443 to 0.0.0.0/0, and inbound ICMP type 3/code 4 from 0.0.0.0/0 for path MTU discovery. The private routes send regional OCI services through the Service Gateway and other HTTPS traffic through NAT. In Frankfurt, the default primary uses AD-3 when available and the standby uses the next AD (AD-1 for the three-AD deployment). Other regions default to the first and next AD. A single AD uses distinct fault domains. All VNICs remain private. OCI Bastion targets the validation client.
 
 **Live acceptance pending.** See the [example](../examples/oci/database/basedb/data_guard/same_region/basic/README.md) for traffic, costs, unexecuted verification and cleanup.
 

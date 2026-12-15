@@ -9,7 +9,7 @@ output "validation" {
     redo_processes_sql  = "select process, status, thread#, sequence# from v$managed_standby order by process;"
     lag_sql             = "select name, value, unit, time_computed, datum_time from v$dataguard_stats where name in ('transport lag', 'apply lag');"
     standby_expected    = "PHYSICAL STANDBY / MOUNTED; use an authorized DBA CDB connection, never a PDB application service."
-    negative_db_ssh     = "if nc -zv -w 5 ${local.db_fqdn} 22; then echo UNEXPECTED_ACCESS; else echo EXPECTED_DENIAL; fi"
+    primary_db_ssh_tcp  = "nc -zv -w 5 ${local.db_fqdn} 22"
     no_change_plan      = "tofu plan -detailed-exitcode # operator workstation; expect 0 after an approved deployment"
   }
 }
