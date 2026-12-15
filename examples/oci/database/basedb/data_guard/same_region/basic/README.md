@@ -4,9 +4,11 @@
 
 One existing compartment, one OCI region and one VCN contain two private subnets, a private Oracle Linux 9 validation host, OCI Bastion Service and a PRIMARY/physical STANDBY BaseDB pair. OpenTofu >= 1.11.0; OCI >= 9.12.1, < 10.0.0. Existing [single-primary private access](../../../private_access/basic/README.md) behavior is unchanged.
 
-## Architecture
+## Architecture Overview
 
-**Architecture diagram placeholder:** a deployment diagram and OCI screenshots will be added only after a separately approved live run. The intended path is operator → Bastion Managed SSH → private client → primary TCP/1521; primary ↔ standby redo stays inside the private DB subnet. There is no DRG, RPC, second region, Internet Gateway or workload public IP.
+<img src="images/oci_basedb_data_guard_same_region_basic_architecture.jpg" alt="Private client and primary DB in AD1, with a physical standby in AD2" width="900"/>
+
+**Figure 1.** In the multi-AD configuration of `basedb_data_guard_same_region`, OCI Bastion provides Managed SSH access to the private client. The client connects to the primary on TCP/1521. The primary ships redo asynchronously to the physical standby across availability domains within the same private DB subnet.
 
 | Component | Default |
 | --- | --- |
