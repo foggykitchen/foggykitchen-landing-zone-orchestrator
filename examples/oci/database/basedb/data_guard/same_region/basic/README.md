@@ -10,25 +10,7 @@ The Frankfurt configuration follows the [tested BaseDB module example 02](https:
 
 <img src="images/oci_basedb_data_guard_same_region_basic_architecture.jpg" alt="Initial same-region Data Guard design with Bastion, private client, primary and standby" width="900"/>
 
-**Figure 1.** Initial design with VCN `10.160.0.0/16`, primary in AD-1 and standby in AD-2. Figure 2 shows the network and placement used for live validation.
-
-```mermaid
-flowchart LR
-    operator[Allow-listed operator] --> bastion[fkbasedbdgbastion]
-    subgraph vcn["Private VCN · 10.30.0.0/16"]
-        subgraph clients["Client subnet · 10.30.0.0/24"]
-            ep[Bastion endpoint] -->|SSH 22| client[fk-basedb-dg-client · AD-3]
-        end
-        subgraph db["DB subnet · 10.30.1.0/24"]
-            primary[fk-basedb-dg-primary · AD-3 / FD-1] -->|ASYNC redo 1521| standby[fk-basedb-dg-standby · AD-1 / FD-2]
-        end
-        client -->|SSH 22 and SQL*Net 1521| primary
-        client -->|SSH 22 and listener 1521| standby
-    end
-    bastion --> ep
-```
-
-**Figure 2.** Private access and database placement for the reference-aligned Frankfurt deployment. Regional OCI service traffic uses the Service Gateway. Other outbound HTTPS uses NAT.
+**Figure 1.** Initial design with VCN `10.160.0.0/16`, primary in AD-1 and standby in AD-2. The Frankfurt deployment used `10.30.0.0/16`, with primary in AD-3 and standby in AD-1.
 
 | Component | Default |
 | --- | --- |
@@ -159,51 +141,51 @@ Captured in Frankfurt during live validation on December 17, 2026.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console1.jpg" alt="Frankfurt VCN details" width="900"/>
 
-**Figure 3.** VCN `fk-oci-basedb-dg-same-region-dev-vcn` is Available with CIDR `10.30.0.0/16`.
+**Figure 2.** VCN `fk-oci-basedb-dg-same-region-dev-vcn` is Available with CIDR `10.30.0.0/16`.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console2.jpg" alt="Private regional subnets" width="900"/>
 
-**Figure 4.** The client subnet (`10.30.0.0/24`) and database subnet (`10.30.1.0/24`) are both private and regional.
+**Figure 3.** The client subnet (`10.30.0.0/24`) and database subnet (`10.30.1.0/24`) are both private and regional.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console3.jpg" alt="Private route table" width="900"/>
 
-**Figure 5.** The default route targets the NAT Gateway. Traffic for regional Oracle services uses the Service Gateway.
+**Figure 4.** The default route targets the NAT Gateway. Traffic for regional Oracle services uses the Service Gateway.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console4.jpg" alt="Primary and standby DB systems" width="900"/>
 
-**Figure 6.** Both DB systems are Available in Frankfurt, with the primary in AD-3 and the standby in AD-1.
+**Figure 5.** Both DB systems are Available in Frankfurt, with the primary in AD-3 and the standby in AD-1.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console5.jpg" alt="Database NSG rules" width="900"/>
 
-**Figure 7.** The six stateful rules allow client SSH and listener traffic, listener traffic within the DB subnet, outbound HTTPS and ingress ICMP type 3/code 4.
+**Figure 6.** The six stateful rules allow client SSH and listener traffic, listener traffic within the DB subnet, outbound HTTPS and ingress ICMP type 3/code 4.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console6.jpg" alt="Primary DB system details" width="900"/>
 
-**Figure 8.** Primary system `fk-basedb-dg-primary` runs Enterprise Edition on VM.BaseDB.x86 with 4 ECPUs and 256 GB of available data storage.
+**Figure 7.** Primary system `fk-basedb-dg-primary` runs Enterprise Edition on VM.BaseDB.x86 with 4 ECPUs and 256 GB of available data storage.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console7.jpg" alt="Standby DB system details" width="900"/>
 
-**Figure 9.** Standby system `fk-basedb-dg-standby` uses the private DB subnet and listens on port 1521.
+**Figure 8.** Standby system `fk-basedb-dg-standby` uses the private DB subnet and listens on port 1521.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console8.jpg" alt="Data Guard association on standby" width="900"/>
 
-**Figure 10.** The association identifies the primary peer and shows Maximum Performance protection, Async transport and zero seconds of apply lag at capture time.
+**Figure 9.** The association identifies the primary peer and shows Maximum Performance protection, Async transport and zero seconds of apply lag at capture time.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console9.jpg" alt="Bastion endpoint in the private client subnet" width="900"/>
 
-**Figure 11.** Bastion `fkbasedbdgbastion` is Active with a private endpoint in the client subnet.
+**Figure 10.** Bastion `fkbasedbdgbastion` is Active with a private endpoint in the client subnet.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console10.jpg" alt="Bastion plugin on the validation VM" width="900"/>
 
-**Figure 12.** Oracle Cloud Agent reports the Bastion plugin Enabled and Running on `fk-basedb-dg-client`.
+**Figure 11.** Oracle Cloud Agent reports the Bastion plugin Enabled and Running on `fk-basedb-dg-client`.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console11.jpg" alt="Primary pluggable database" width="900"/>
 
-**Figure 13.** Pluggable database `FKPDB1` is Available within `FOGGYDB`.
+**Figure 12.** Pluggable database `FKPDB1` is Available within `FOGGYDB`.
 
 <img src="images/oci_basedb_data_guard_same_region_basic_oci_console12.jpg" alt="Active Managed SSH session to the validation VM" width="900"/>
 
-**Figure 14.** Managed SSH session `fk-basedb-dg-client-validation` is Active and targets `fk-basedb-dg-client` as `opc` on port 22.
+**Figure 13.** Managed SSH session `fk-basedb-dg-client-validation` is Active and targets `fk-basedb-dg-client` as `opc` on port 22.
 
 ## Verification procedure
 
