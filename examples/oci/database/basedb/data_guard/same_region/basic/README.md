@@ -8,6 +8,10 @@ One existing compartment, one OCI region and one VCN contain two private subnets
 
 The Frankfurt configuration follows the [tested BaseDB module example 02](https://github.com/foggykitchen/terraform-oci-fk-basedb/tree/v0.2.1/examples/02_same_region_data_guard). Use database version `23.26.4.0.0` from the supplied tfvars example and OCI provider `9.12.1`. Both DB systems and the validation VM have private addresses. The operator reaches the client through OCI Bastion Managed SSH.
 
+<img src="images/oci_basedb_data_guard_same_region_basic_architecture.jpg" alt="Initial same-region Data Guard design with Bastion, private client, primary and standby" width="900"/>
+
+**Figure 1.** Initial design with VCN `10.160.0.0/16`, primary in AD-1 and standby in AD-2. Figure 2 shows the network and placement used for live validation.
+
 ```mermaid
 flowchart LR
     operator[Allow-listed operator] --> bastion[fkbasedbdgbastion]
@@ -24,7 +28,7 @@ flowchart LR
     bastion --> ep
 ```
 
-**Figure 1.** Private access and database placement for the reference-aligned Frankfurt deployment. Regional OCI service traffic uses the Service Gateway. Other outbound HTTPS uses NAT.
+**Figure 2.** Private access and database placement for the reference-aligned Frankfurt deployment. Regional OCI service traffic uses the Service Gateway. Other outbound HTTPS uses NAT.
 
 | Component | Default |
 | --- | --- |
@@ -60,14 +64,6 @@ All TCP rules are stateful; established response traffic needs no separate rule.
 | Any IPv4 source | Client and DB systems | ICMP type 3/code 4 for path MTU discovery |
 
 The six stateful DB NSG rules allow TCP/22 and TCP/1521 from the client subnet, TCP/1521 ingress and egress within the DB subnet, outbound TCP/443 to 0.0.0.0/0, and inbound ICMP type 3/code 4 from 0.0.0.0/0 for path MTU discovery. The private routes send regional OCI services through the Service Gateway and other HTTPS traffic through NAT. The client NSG matches the five reference rules with one adaptation: SSH ingress uses the Bastion endpoint's private subnet as source. The operator's trusted public CIDR is enforced by Bastion. Both subnets exclude the default security list.
-
-<details><summary>Architecture diagram from the first Frankfurt attempt (historical CIDRs and placement)</summary>
-
-<img src="images/oci_basedb_data_guard_same_region_basic_architecture.jpg" alt="Earlier Frankfurt configuration" width="900"/>
-
-**Figure 2.** Initial Frankfurt design, showing the subnet ranges and database placement used for the first deployment attempt.
-
-</details>
 
 **Frankfurt provisioning observation (2026-12-15).** With `auto_backup_enabled: false`, the first PRIMARY `LaunchDbSystem` returned HTTP 400, reporting that the subnet could not access Object Storage. The Service Gateway and route already existed. After adding stateful TCP/443 egress to `oci-fra-objectstorage`, OCI accepted the retry and the primary entered `PROVISIONING`. This check occurred before the Data Guard association was requested.
 
