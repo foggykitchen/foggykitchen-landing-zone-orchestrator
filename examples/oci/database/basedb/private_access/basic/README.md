@@ -304,7 +304,7 @@ The SYS password is sensitive, validated for length 12–30, and checked for com
 
 ### Next Steps
 
-Same-region Data Guard, then cross-region Data Guard, will be separate orchestrator steps followed by blueprint compositions. They require a supported Enterprise Edition and a separate licensing, network and live compatibility review; do not enable Data Guard on this Standard Edition baseline by changing `role`.
+For high availability across ADs or FDs, use the [same-region Enterprise Edition Data Guard example](../../data_guard/same_region/basic/README.md). Its README includes the Frankfurt deployment, SQL verification and teardown.
 
 ## License
 

@@ -22,6 +22,7 @@ They cover:
 - Azure Functions event-driven and bulk ingestion compositions
 - Azure multiregion compute failover compositions with Front Door and regional Load Balancers
 - OCI private ADB access compositions
+- OCI BaseDB private access and [same-region Data Guard](../examples/oci/database/basedb/data_guard/same_region/basic/README.md)
 - OCI multiregion compute failover compositions
 - OCI DevOps delivery compositions such as `build_only` and `build_and_deploy_oke`
 - OCI Functions-based API and data patterns such as `authenticated_serverless_api`, `event_driven_data_pipeline`, and `bulk_ingestion_pipeline`

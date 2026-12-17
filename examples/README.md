@@ -26,7 +26,7 @@ Examples are grouped by:
 ## 📂 Available Example Groups
 
 - [Azure examples](azure/README.md)
-- [OCI examples](oci/README.md)
+- [OCI examples](oci/README.md), including [same-region BaseDB Data Guard](oci/database/basedb/data_guard/same_region/basic/README.md)
 - [Multicloud examples availability note](multicloud/README.md)
 
 ---

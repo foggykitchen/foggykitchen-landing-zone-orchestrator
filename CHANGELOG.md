@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.4.0 — 2026-12-17
+
+### Added
+
+- Same-region OCI BaseDB Data Guard pattern and basic example: private PRIMARY/STANDBY EE systems, AD/FD separation, client-only Bastion Managed SSH, example 02 DB/client rules and Frankfurt AD-3/AD-1 placement, NAT/Service Gateway and no public IPs/IGW.
+- Optional existing PRIMARY CMK (external IAM required; not live-tested with DG) and default-off standby cleanup; exact primary/standby output contracts and quoted SQL*Plus and private SSH listener checks.
+- Mocked topology, placement, guardrail, CMK, cleanup and PDB service fixtures; exclude test fixtures from deployable-example discovery.
+- Payload contract, indexes and [v2.4.0 release notes](docs/release-v2.4.0.md). Existing single-primary behavior is unchanged.
+
+The [Frankfurt deployment](examples/oci/database/basedb/data_guard/same_region/basic/README.md) verified private SQL access to both databases, redo apply and complete cleanup on 2026-12-17. All 20 mocked plan tests passed.
+
 ## v2.3.1 — 2026-12-07
 
 - Upgrade the existing BaseDB private-access pattern to `terraform-oci-fk-basedb` v0.2.1 and refresh current compatibility metadata.

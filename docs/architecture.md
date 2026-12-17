@@ -75,6 +75,7 @@ This separation keeps the implementation:
 
 ### OCI
 
+- `basedb_data_guard_same_region`
 - `basedb_private_access`
 - `adb_private_access`
 - `authenticated_serverless_api`
@@ -328,7 +329,15 @@ Focus:
 
 BaseDB uses ECPU/LVM and an explicit database version. Both `oci` and `oci.target` map to the workload-region provider. Password and SSH public key use separate runtime pattern inputs so the YAML topology remains known during planning. A managed SSH session follows a 600-second plugin readiness allowance; database port forwarding is an operator-created temporary session.
 
-This is a paid, single-primary baseline. Same-region/cross-region Data Guard are later orchestrator steps, then blueprint compositions. See the [example](../examples/oci/database/basedb/private_access/basic/README.md) for traffic paths and limitations.
+This is a paid, single-primary baseline. Same-region Data Guard has a separate pattern; cross-region DR belongs to the blueprint composition. See the [example](../examples/oci/database/basedb/private_access/basic/README.md) for traffic paths and limitations.
+
+### OCI BaseDB Data Guard Same Region
+
+[This pattern](../patterns/oci/basedb_data_guard_same_region/README.md) reuses the existing-compartment private client/Bastion model, adding a PRIMARY and physical STANDBY in one VCN and DB subnet. It selects different ADs when available, otherwise different FDs. EE, MAXIMUM_PERFORMANCE/ASYNC and ADG off are enforced. Both BaseDB provider aliases use the same region.
+
+The six stateful DB NSG rules allow TCP/22 and TCP/1521 from the client subnet, TCP/1521 ingress and egress within the DB subnet, outbound TCP/443 to 0.0.0.0/0, and inbound ICMP type 3/code 4 from 0.0.0.0/0 for path MTU discovery. The private routes send regional OCI services through the Service Gateway and other HTTPS traffic through NAT. In Frankfurt, the default primary uses AD-3 when available and the standby uses the next AD (AD-1 for the three-AD deployment). Other regions default to the first and next AD. A single AD uses distinct fault domains. All VNICs remain private. OCI Bastion targets the validation client.
+
+The Frankfurt deployment verified SQL access to both databases and redo apply on the physical standby. See the [example](../examples/oci/database/basedb/data_guard/same_region/basic/README.md) for traffic, costs, SQL results and cleanup.
 
 ### OCI ADB Private Access
 

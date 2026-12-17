@@ -173,6 +173,12 @@ Commands, actual output, screenshots and teardown evidence belong in the [exampl
 
 ---
 
+## OCI BaseDB same-region Data Guard
+
+The pattern places the primary and physical standby in separate ADs when available, or distinct fault domains in a single AD. Both use the same private DB subnet. A Managed SSH session targets the private client VM, which reaches both database listeners. Leaving Active Data Guard disabled keeps the physical standby mounted while it applies redo. The [Frankfurt example](../examples/oci/database/basedb/data_guard/same_region/basic/README.md) records the SQL roles, replication checks and teardown.
+
+---
+
 ## 🪪 License
 
 Licensed under the **Universal Permissive License (UPL), Version 1.0**.  
