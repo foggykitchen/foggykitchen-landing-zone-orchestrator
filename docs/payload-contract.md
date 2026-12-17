@@ -977,7 +977,7 @@ Outputs: `basedb_private_access` (IDs, private IPs, password-free CDB connection
 
 ### OCI BaseDB Data Guard Same Region
 
-`patterns/oci/basedb_data_guard_same_region` is a new v2.4.0 contract. **Live acceptance pending.** It uses the same four runtime inputs and secret/template boundary as BaseDB private access above. Cloud identity, existing compartment, explicit `database_version`, password placeholder, one SSH key, Bastion allow-list/TTL and client shape/cloud-init fields retain those types and requirements. Network CIDRs must be nonoverlapping IPv4 subnets contained in the VCN.
+`patterns/oci/basedb_data_guard_same_region` is a new v2.4.0 contract. It uses the same four runtime inputs and secret/template boundary as BaseDB private access above. Cloud identity, existing compartment, explicit `database_version`, password placeholder, one SSH key, Bastion allow-list/TTL and client shape/cloud-init fields retain those types and requirements. Network CIDRs must be nonoverlapping IPv4 subnets contained in the VCN.
 
 | Key | Type | Required / default |
 | --- | --- | --- |
@@ -1009,7 +1009,7 @@ Bastion name defaults to `fkbasedbdgbastion`; the example explicitly uses `fkbas
 
 CMK requires external IAM for both node identities, and adding/changing encryption forces replacement. No Vault/key/IAM resources or secret reads are created. Oracle supports DG with OCI Vault, but Vault reachability and CMK+DG are **UNVERIFIED** for this composition. Keep encryption omitted until separately reviewed. See the [example IAM prerequisites](../examples/oci/database/basedb/data_guard/same_region/basic/README.md#optional-cmk--not-live-tested-with-data-guard).
 
-Cleanup uses the blueprint object shape; region is derived from nonempty `cloud.workload_region`. Enabling requires Bash, OCI CLI, authenticated default credentials or the named profile, database delete/read permissions, and a prior approved apply to record the setting. Static guards check region/profile, not installed tools or credentials. Historical upstream example 02 terminated in one destroy without the hook, so default remains off. The failed primary and its network were removed in Frankfurt. Successful pair cleanup remains pending.
+Cleanup uses the blueprint object shape; region is derived from nonempty `cloud.workload_region`. Enabling requires Bash, OCI CLI, authenticated default credentials or the named profile, database delete/read permissions, and a prior approved apply to record the setting. Static guards check region/profile, not installed tools or credentials. Historical upstream example 02 terminated in one destroy without the hook, so default remains off. The [Frankfurt deployment](../examples/oci/database/basedb/data_guard/same_region/basic/README.md#cleanup) also terminated both systems with the hook disabled.
 
 Output objects have exact keys:
 

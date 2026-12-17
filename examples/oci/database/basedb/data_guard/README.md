@@ -3,7 +3,7 @@
 - [Same-region HA](same_region/README.md) — two EE DB systems, private client and Bastion Service.
 - Cross-region DR: [blueprint v0.8.3](https://github.com/foggykitchen/foggykitchen-landing-zone-blueprint/tree/v0.8.3/examples/oci/database/basedb/data_guard/cross_region), Professional access.
 
-No live deployment is included in v2.4.0 acceptance.
+The [Frankfurt validation record](same_region/basic/README.md#live-verification-in-frankfurt-on-2026-12-17) covers SQL access to both systems, redo apply and cleanup.
 
 ---
 

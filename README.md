@@ -1,5 +1,7 @@
 # FoggyKitchen Landing Zone Orchestrator
 
+**v2.4.0** adds [same-region OCI BaseDB Data Guard](examples/oci/database/basedb/data_guard/same_region/basic/README.md). The Frankfurt deployment verified private SQL access, redo apply and cleanup. See the [release notes](docs/release-v2.4.0.md).
+
 **v2.2.0** adds [OCI BaseDB private access](examples/oci/database/basedb/private_access/basic/README.md) with OCI Bastion Service. Live validation covers Managed SSH, database TCP/1521 reachability and cleanup. See [release notes](docs/release-v2.2.0.md).
 
 OCI patterns in **v2.0.0** require `oracle/oci >= 9.12.1, < 10.0.0` and OpenTofu `>= 1.11.0`. This is a breaking upgrade from OCI 6: run `tofu init -upgrade` and review the plan. See [migration and validation details](docs/oci-provider-9-migration.md).
@@ -52,7 +54,7 @@ Depending on the selected pattern and payload, the repository can compose:
 - OCI DRG cross-region landing zones
 - OCI same-region LPG local peering landing zones
 - OCI multiregion compute failover patterns
-- OCI private Base Database VM systems with Bastion Service
+- OCI private Base Database VM systems with Bastion Service and optional same-region high availability through a separate Data Guard pattern
 - OCI private Autonomous Database patterns
 - OCI DevOps build and deploy patterns
 - OCI OKE deployment target patterns
@@ -274,7 +276,7 @@ Currently implemented:
 - [examples/oci/networking/drg_cross_region/basic](examples/oci/networking/drg_cross_region/basic/README.md)
 - [examples/oci/networking/lpg_local_peering/basic](examples/oci/networking/lpg_local_peering/basic/README.md)
 - [examples/oci/multiregion/compute_failover/basic](examples/oci/multiregion/compute_failover/basic/README.md)
-- [Same-region BaseDB Data Guard — live acceptance pending](examples/oci/database/basedb/data_guard/same_region/basic/README.md)
+- [Same-region BaseDB Data Guard](examples/oci/database/basedb/data_guard/same_region/basic/README.md)
 - [examples/oci/database/basedb/private_access/basic](examples/oci/database/basedb/private_access/basic)
 - [examples/oci/adb/private_access/basic](examples/oci/adb/private_access/basic/README.md)
 - [examples/oci/devops/build_only/basic](examples/oci/devops/build_only/basic/README.md)
@@ -438,6 +440,8 @@ The repository composes FoggyKitchen building blocks such as:
 - [terraform-oci-fk-streaming](https://github.com/foggykitchen/terraform-oci-fk-streaming)
 - [terraform-oci-fk-sch](https://github.com/foggykitchen/terraform-oci-fk-sch)
 - [terraform-oci-fk-adb](https://github.com/foggykitchen/terraform-oci-fk-adb)
+- [terraform-oci-fk-basedb](https://github.com/foggykitchen/terraform-oci-fk-basedb)
+- [terraform-oci-fk-bastion-service](https://github.com/foggykitchen/terraform-oci-fk-bastion-service)
 
 ---
 

@@ -13,14 +13,14 @@ Current emphasis:
 - private single-primary BaseDB access with explicit VCN composition
 - OCI Bastion Service and a private validation host for SQL*Net reachability
 
-BaseDB has no Free Tier. The basic example documents live deployment, TCP/1521 validation and cleanup on 2026-11-21. The new same-region Data Guard example targets v2.4.0: live acceptance pending. Cross-region DR is covered separately by the blueprint repository.
+BaseDB has no Free Tier. The basic example documents live deployment, TCP/1521 validation and cleanup on 2026-11-21. The new same-region Data Guard example was verified in Frankfurt on 2026-12-17. Cross-region DR is covered separately by the blueprint repository.
 
 ---
 
 ## 📂 Available BaseDB Domains
 
 - [Private access examples](private_access/README.md)
-- [Data Guard examples](data_guard/README.md) — same-region AD/FD availability; live acceptance pending
+- [Data Guard examples](data_guard/README.md) — same-region AD/FD availability
 
 ---
 

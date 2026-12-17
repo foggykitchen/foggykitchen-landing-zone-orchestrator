@@ -1,6 +1,6 @@
 # OCI BaseDB Data Guard — Same Region Pattern
 
-**Live acceptance pending.** Target orchestrator v2.4.0. Compose two single-node EE BaseDB systems in one existing compartment, region, VCN and private DB subnet, with a private OL9 validation host and OCI Bastion Managed SSH. No DRG/RPC, second region, public IP or IGW.
+**SQL access, redo apply and cleanup verified in Frankfurt on 2026-12-17.** Target orchestrator v2.4.0. Compose two single-node EE BaseDB systems in one existing compartment, region, VCN and private DB subnet, with a private OL9 validation host and OCI Bastion Managed SSH. No DRG/RPC, second region, public IP or IGW.
 
 Use the [basic example](../../../examples/oci/database/basedb/data_guard/same_region/basic/README.md) and [payload contract](../../../docs/payload-contract.md#oci-basedb-data-guard-same-region).
 
@@ -22,8 +22,8 @@ The six stateful DB NSG rules allow TCP/22 and TCP/1521 from the client subnet, 
 
 `data.data_guard.standby_cleanup` accepts `{ enabled = false, oci_cli_profile = null }`; region derives from workload region. Default off: [upstream same-region cleanup](https://github.com/foggykitchen/terraform-oci-fk-basedb/blob/v0.2.1/examples/02_same_region_data_guard/README.md#-cleanup) succeeded in one run without this hook. Enabling requires independent Bash/OCI CLI credentials/permissions and an approved apply before destroy. A nonempty profile or externally configured default authentication is required operationally; static validation cannot test credentials. Verify actual standby termination and regional inventory. Existing compartment/external key remain unmanaged.
 
-Outputs: `primary` (including FQDN and normalized PDB service), `standby` (MOUNTED, informational PDB map only; no PDB service), `data_guard`, `bastion`, `client_host`, `network`, `validation`. PDB parsing is shared with the test fixture via a relative symlink to `primary_outputs.tf`. CLI hints never include passwords; use quoted SQL*Plus Easy Connect and prompt authentication. Remote standby administrative CDB connectivity remains pending acceptance.
+Outputs: `primary` (including FQDN and normalized PDB service), `standby` (MOUNTED, informational PDB map only; no PDB service), `data_guard`, `bastion`, `client_host`, `network`, `validation`. PDB parsing is shared with the test fixture via a relative symlink to `primary_outputs.tf`. CLI hints never include passwords; use quoted SQL*Plus Easy Connect and prompt authentication. SQL*Plus on the private client reached the mounted standby CDB as SYSDBA in the Frankfurt deployment.
 
-No switchover automation, ADG or guaranteed zero data loss. See the example for costs (two paid EE DB systems), IAM, traffic matrix, placement, unexecuted verification, cleanup and historical-source boundaries.
+No switchover automation, ADG or guaranteed zero data loss. See the example for costs (two paid EE DB systems), IAM, traffic matrix, placement, live SQL results and cleanup.
 
 Licensed under the [UPL 1.0](../../../LICENSE).

@@ -1,8 +1,8 @@
 # Same-Region BaseDB Data Guard Examples
 
-- [Basic private same-region Data Guard](basic/README.md) — **New pattern; live acceptance pending.**
+- [Basic private same-region Data Guard](basic/README.md) — Verified in Frankfurt on 2026-12-17.
 
-No live deployment is included in v2.4.0 acceptance.
+The basic example records SQL access through Bastion, redo apply on the mounted standby, and cleanup of both DB systems.
 
 ---
 

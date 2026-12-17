@@ -12,7 +12,7 @@ These patterns focus on OCI network, connectivity, and platform delivery archite
 
 ## 📂 Available Patterns
 
-- [basedb_data_guard_same_region](basedb_data_guard_same_region/README.md) — new pattern; live acceptance pending
+- [basedb_data_guard_same_region](basedb_data_guard_same_region/README.md)
 - [adb_private_access](adb_private_access/README.md)
 - [authenticated_serverless_api](authenticated_serverless_api/README.md)
 - [drg_cross_region](drg_cross_region/README.md)

@@ -409,7 +409,7 @@ Providers: OCI `>= 9.12.1, < 10.0.0`, time `>= 0.9.0, < 1.0.0`; the example also
 | `terraform-oci-fk-compute` | v0.3.0 | Private OL9 client and Bastion plugin |
 | `terraform-oci-fk-bastion-service` | v0.2.0 | Client-only Managed SSH |
 
-OpenTofu `>= 1.11.0`; OCI `>= 9.12.1, < 10.0.0` (basic example pins `9.12.1`), time `>= 0.9.0, < 1.0.0`, example TLS `>= 4.0.0, < 5.0.0`. Both BaseDB modules map `oci.target = oci` in one workload region. The pattern creates no compartment, IAM, Vault, key or cross-region networking. CMK is PRIMARY-only, opt-in and not live-tested with DG. All pins are released tags. **Live acceptance pending.**
+OpenTofu `>= 1.11.0`; OCI `>= 9.12.1, < 10.0.0` (basic example pins `9.12.1`), time `>= 0.9.0, < 1.0.0`, example TLS `>= 4.0.0, < 5.0.0`. Both BaseDB modules map `oci.target = oci` in one workload region. The pattern creates no compartment, IAM, Vault, key or cross-region networking. CMK is PRIMARY-only, opt-in and not live-tested with DG. All pins are released tags. The [Frankfurt example](../examples/oci/database/basedb/data_guard/same_region/basic/README.md) records live verification with Oracle-managed encryption.
 
 ### `patterns/oci/adb_private_access`
 

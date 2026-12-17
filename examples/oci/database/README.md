@@ -11,7 +11,7 @@ The goal of this section is to group OCI database examples in a way that stays r
 Current emphasis:
 
 - private BaseDB VM system access using OCI Bastion Service
-- [same-region BaseDB Data Guard](basedb/data_guard/same_region/basic/README.md) for AD/FD availability (new pattern; live acceptance pending)
+- [same-region BaseDB Data Guard](basedb/data_guard/same_region/basic/README.md) for AD/FD availability
 - lightweight validation host patterns for private SQL*Net reachability
 
 New database services follow `database/<service>`. Existing Autonomous Database examples remain under `examples/oci/adb`.

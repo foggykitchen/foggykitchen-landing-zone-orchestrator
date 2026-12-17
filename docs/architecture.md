@@ -337,7 +337,7 @@ This is a paid, single-primary baseline. Same-region Data Guard has a separate p
 
 The six stateful DB NSG rules allow TCP/22 and TCP/1521 from the client subnet, TCP/1521 ingress and egress within the DB subnet, outbound TCP/443 to 0.0.0.0/0, and inbound ICMP type 3/code 4 from 0.0.0.0/0 for path MTU discovery. The private routes send regional OCI services through the Service Gateway and other HTTPS traffic through NAT. In Frankfurt, the default primary uses AD-3 when available and the standby uses the next AD (AD-1 for the three-AD deployment). Other regions default to the first and next AD. A single AD uses distinct fault domains. All VNICs remain private. OCI Bastion targets the validation client.
 
-**Live acceptance pending.** See the [example](../examples/oci/database/basedb/data_guard/same_region/basic/README.md) for traffic, costs, unexecuted verification and cleanup.
+The Frankfurt deployment verified SQL access to both databases and redo apply on the physical standby. See the [example](../examples/oci/database/basedb/data_guard/same_region/basic/README.md) for traffic, costs, SQL results and cleanup.
 
 ### OCI ADB Private Access
 

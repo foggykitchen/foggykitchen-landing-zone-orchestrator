@@ -1,6 +1,6 @@
-# Orchestrator v2.4.0 — release draft
+# Orchestrator v2.4.0 — release notes
 
-**Live acceptance pending.** The initial Frankfurt DB launch returned HTTP 400 because OCI could not reach Object Storage from the database subnet.
+The Frankfurt deployment on 2026-12-17 verified Managed SSH, SQL access to both private databases, redo apply and full teardown.
 
 ## Added
 
@@ -12,9 +12,9 @@
 
 ## Validation and acceptance boundary
 
-Pattern and example are initialized with `-backend=false` and validated; tests use mocked providers and `command = plan`. Exact results belong in the PR. Existing v2.3.1 private-access tests must remain green and its implementation is unchanged.
+OpenTofu 1.11.6 passed all 20 mocked plan tests. Additional checks passed for all five inspected plans.
 
-The earlier failed Frankfurt deployment was fully removed. The revised configuration still requires live acceptance. Historical upstream same-region cleanup is documented separately and is not new live evidence. Future acceptance must verify client DNS/SQL*Net, quoted interactive SQL*Plus, primary/standby roles and redo apply, client-to-DB TCP/22 reachability, unchanged plan and complete cleanup. The basic example uses OCI 9.12.1, database 23.26.4.0.0, Frankfurt AD-3/FD-1 and AD-1/FD-2, and keeps both subnets private behind OCI Bastion.
+The [live validation record](../examples/oci/database/basedb/data_guard/same_region/basic/README.md#live-verification-in-frankfurt-on-2026-12-17) documents a READ WRITE primary, a MOUNTED physical standby and redo sequence 8 being received and applied. Both systems terminated during one 42m02s destroy with the cleanup hook disabled. A post-deployment no-change plan and CMK with Data Guard remain unverified.
 
 ## Compatibility and cost
 
