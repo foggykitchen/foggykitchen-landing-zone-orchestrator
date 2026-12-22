@@ -1,6 +1,13 @@
 terraform {
   required_version = ">= 1.11.0"
 
+  backend "azurerm" {
+    resource_group_name = "rg-fk-devops-container-apps-state"
+    container_name      = "tfstate"
+    key                 = "container-apps/basic.tfstate"
+    use_azuread_auth    = true
+  }
+
   required_providers {
     azuread = {
       source  = "hashicorp/azuread"
