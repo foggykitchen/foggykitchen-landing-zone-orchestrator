@@ -1,5 +1,7 @@
 # FoggyKitchen Landing Zone Orchestrator
 
+**v2.5.0** adds [Azure DevOps build and deploy to Container Apps](examples/azure/devops/build_and_deploy_container_apps/basic/README.md) with hosted agents, workload identity federation and digest deployment. [Release notes](docs/release-v2.5.0.md).
+
 **v2.4.0** adds [same-region OCI BaseDB Data Guard](examples/oci/database/basedb/data_guard/same_region/basic/README.md). The Frankfurt deployment verified private SQL access, redo apply and cleanup. See the [release notes](docs/release-v2.4.0.md).
 
 **v2.2.0** adds [OCI BaseDB private access](examples/oci/database/basedb/private_access/basic/README.md) with OCI Bastion Service. Live validation covers Managed SSH, database TCP/1521 reachability and cleanup. See [release notes](docs/release-v2.2.0.md).
@@ -43,6 +45,7 @@ Depending on the selected pattern and payload, the repository can compose:
 - Azure firewall transit landing zones
 - Azure private AKS basic landing zones
 - Azure private AKS plus private ACR landing zones
+- Azure DevOps hosted CI/CD to public ACR Basic and Container Apps Consumption
 - Azure DevOps CI/CD to private AKS and ACR, with OIDC and a self-hosted Build agent
 - Azure Functions event-driven data landing zones with API Management, Event Hubs, and PostgreSQL
 - Azure Functions bulk ingestion landing zones with Blob Storage, Event Grid, Event Hubs, and PostgreSQL
@@ -161,7 +164,9 @@ foggykitchen-landing-zone-orchestrator/
 │   │   │       └── private_access/
 │   │   │           └── private_endpoint/
 │   │   ├── devops/
-│   │   │   └── build_and_deploy_aks/
+│   │   │   ├── build_and_deploy_aks/
+│   │   │   │   └── basic/
+│   │   │   └── build_and_deploy_container_apps/
 │   │   │       └── basic/
 │   │   ├── functions/
 │   │   │   ├── bulk_ingestion_pipeline/
@@ -223,6 +228,7 @@ foggykitchen-landing-zone-orchestrator/
 │   │   ├── aks_basic/
 │   │   ├── aks_private_acr/
 │   │   ├── devops_build_and_deploy_aks/
+│   │   ├── devops_build_and_deploy_container_apps/
 │   │   ├── postgresql_private_access/
 │   │   ├── mysql_private_access/
 │   │   ├── cosmosdb_private_access/
@@ -264,6 +270,7 @@ Currently implemented:
 - [examples/azure/networking/private_endpoint/storage_private_link](examples/azure/networking/private_endpoint/storage_private_link/README.md)
 - [examples/azure/aks/basic](examples/azure/aks/basic/README.md)
 - [examples/azure/aks/private_acr](examples/azure/aks/private_acr/README.md)
+- [Hosted build and deploy to Container Apps](examples/azure/devops/build_and_deploy_container_apps/basic/README.md)
 - [examples/azure/devops/build_and_deploy_aks/basic](examples/azure/devops/build_and_deploy_aks/basic/README.md)
 - [examples/azure/functions/bulk_ingestion_pipeline/basic](examples/azure/functions/bulk_ingestion_pipeline/basic/README.md)
 - [examples/azure/functions/event_driven_data_pipeline/basic](examples/azure/functions/event_driven_data_pipeline/basic/README.md)
@@ -294,6 +301,7 @@ Shared orchestration patterns:
 - [patterns/azure/aks_basic](patterns/azure/aks_basic)
 - [patterns/azure/aks_private_acr](patterns/azure/aks_private_acr)
 - [patterns/azure/devops_build_and_deploy_aks](patterns/azure/devops_build_and_deploy_aks)
+- [patterns/azure/devops_build_and_deploy_container_apps](patterns/azure/devops_build_and_deploy_container_apps)
 - [patterns/azure/bulk_ingestion_pipeline](patterns/azure/bulk_ingestion_pipeline)
 - [patterns/azure/event_driven_data_pipeline](patterns/azure/event_driven_data_pipeline)
 - [patterns/azure/multiregion_compute_failover](patterns/azure/multiregion_compute_failover)
@@ -409,6 +417,8 @@ The repository composes FoggyKitchen building blocks such as:
 - [terraform-az-fk-firewall](https://github.com/foggykitchen/terraform-az-fk-firewall)
 - [terraform-az-fk-aks](https://github.com/foggykitchen/terraform-az-fk-aks)
 - [terraform-az-fk-acr](https://github.com/foggykitchen/terraform-az-fk-acr)
+- [terraform-az-fk-container-apps](https://github.com/foggykitchen/terraform-az-fk-container-apps)
+- [terraform-az-fk-log-analytics](https://github.com/foggykitchen/terraform-az-fk-log-analytics)
 - [terraform-az-fk-devops](https://github.com/foggykitchen/terraform-az-fk-devops)
 - [terraform-az-fk-devops-pipeline](https://github.com/foggykitchen/terraform-az-fk-devops-pipeline)
 - [terraform-az-fk-function](https://github.com/foggykitchen/terraform-az-fk-function)

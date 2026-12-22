@@ -1,0 +1,35 @@
+landing_zone:
+  name: fk-devops-container-apps
+  default_tags:
+    environment: dev
+    managed_by: opentofu
+
+cloud:
+  subscription_id: ${jsonencode(subscription_id)}
+  subscription_name: ${jsonencode(subscription_name)}
+  tenant_id: ${jsonencode(tenant_id)}
+  location: westeurope
+  resource_group:
+    name: rg-fk-devops-container-apps
+
+architecture:
+  acr:
+    name_prefix: fkdevopsaca
+  log_analytics:
+    name: fk-devops-aca-logs
+
+devops:
+  organization_url: ${jsonencode(organization_url)}
+  project:
+    name: fk-devops-container-apps
+  github:
+    repository: foggykitchen/foggykitchen-hello-world
+    branch: master
+  pipeline:
+    name: fk-build-and-deploy-container-apps
+    yaml_path: azure-pipelines-cicd.yml
+
+container_apps:
+  name: fk-devops-aca-app
+  environment_name: fk-devops-aca-env
+  pull_identity_name: fk-devops-aca-pull

@@ -1,0 +1,5 @@
+organization_url  = "https://dev.azure.com/REPLACE_ORG"
+subscription_id   = "00000000-0000-0000-0000-000000000000"
+tenant_id         = "00000000-0000-0000-0000-000000000000"
+subscription_name = "REPLACE_SUBSCRIPTION_NAME"
+# Supply AZDO_GITHUB_SERVICE_CONNECTION_PAT through the environment.

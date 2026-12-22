@@ -1050,6 +1050,10 @@ Bad evolution:
 - turning payloads into unstructured provider argument bags
 - forcing unrelated patterns into a single schema for the sake of uniformity
 
+## Azure DevOps build and deploy to Container Apps
+
+The payload defines `landing_zone.name` and `default_tags` (including `environment`), `cloud.{subscription_id,subscription_name,tenant_id,location,resource_group.name}`, `architecture.acr.name_prefix`, `architecture.log_analytics.name`, `devops.{organization_url,project.name,github.repository,github.branch,pipeline.name,pipeline.yaml_path}` and `container_apps.{name,environment_name,pull_identity_name}`. Organization/subscription inputs also configure the providers. The app repo supplies the YAML. GitHub credentials stay outside the payload. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
+
 ---
 
 ## 🪪 License

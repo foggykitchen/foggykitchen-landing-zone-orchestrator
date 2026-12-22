@@ -10,7 +10,7 @@ Azure AKS examples show how the public orchestrator composes focused Kubernetes 
 
 ## CI/CD
 
-For image build, smoke test, private ACR push and AKS deployment, use the separate [DevOps build-and-deploy example](../devops/build_and_deploy_aks/basic/README.md). The existing AKS infrastructure examples keep their current scope.
+For image build, smoke test, private ACR push and AKS deployment, use the separate [DevOps build-and-deploy example](../devops/build_and_deploy_aks/basic/README.md). The existing AKS infrastructure examples keep their current scope. For the hosted-agent Consumption variant, see [Container Apps CI/CD](../devops/build_and_deploy_container_apps/basic/README.md).
 
 ## License
 

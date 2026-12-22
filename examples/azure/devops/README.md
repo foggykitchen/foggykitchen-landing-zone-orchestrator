@@ -1,9 +1,10 @@
 # Azure DevOps Examples
 
-Azure DevOps examples compose GitHub source, an ARM OIDC service connection, pipeline configuration and private Azure workload infrastructure from FoggyKitchen modules.
+Azure DevOps examples compose GitHub source, an ARM OIDC service connection, pipeline configuration and Azure workload infrastructure from FoggyKitchen modules.
 
 ## Available Patterns
 
+- [Build and deploy Container Apps](build_and_deploy_container_apps/basic/README.md) with Microsoft-hosted agents, digest deployment and public ACR Basic.
 - [Build and deploy AKS](build_and_deploy_aks/README.md): build and smoke-test the demo image on the private jump VM, push through the ACR Private Endpoint, and deploy from a Microsoft-hosted agent through AKS Run Command.
 
 ## Start Here
