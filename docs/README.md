@@ -17,7 +17,7 @@ They cover:
 
 - landing zone networking compositions for Azure and OCI
 - Azure AKS teaser-tier compositions
-- Azure DevOps CI/CD to private AKS and ACR
+- Azure DevOps CI/CD to private AKS and to Container Apps with public ACR
 - Azure private database compositions for PostgreSQL, MySQL, SQL Database, and Cosmos DB
 - Azure Functions event-driven and bulk ingestion compositions
 - Azure multiregion compute failover compositions with Front Door and regional Load Balancers
@@ -67,7 +67,7 @@ The public examples tree includes [examples/azure/aks/firewall_transit_basic](..
 
 ## Azure DevOps Coverage
 
-The [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md) uses hosted agents for both stages, WIF for registry push and deployment, and a user-assigned identity for registry pull.
+The [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md) uses hosted agents for both stages, WIF for registry push and deployment, and a user-assigned identity for registry pull. Its verification record covers the separate backend, run #10, matching image digests, the post-deploy profile differences and teardown.
 
 The [DevOps example hierarchy](../examples/azure/devops/README.md) starts with [build-and-deploy AKS basic](../examples/azure/devops/build_and_deploy_aks/basic/README.md). Its README is the single record for setup, screenshots, successful end-to-end runs, live RBAC trials, HTTP verification and teardown. Pipeline YAML lives in the companion `foggykitchen/foggykitchen-hello-world` repository. The contract covers infrastructure and pipeline configuration; kubectl deployment belongs to YAML.
 

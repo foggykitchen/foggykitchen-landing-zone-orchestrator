@@ -179,7 +179,7 @@ Key outputs are `aks`, `acr`, `network`, `bastion`, `jump_host`, `devops` and `b
 
 ### `patterns/azure/devops_build_and_deploy_container_apps`
 
-The flat pattern uses DevOps v0.2.0 and DevOps Pipeline v0.2.0 for the project, connections and scoped permissions. ACR v0.2.2, Managed Identity v0.1.0, RBAC v0.1.4, Log Analytics v1.0.0 and Container Apps v0.3.0 supply the runtime. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
+The flat pattern uses DevOps v0.2.0 and DevOps Pipeline v0.2.0 for the project, connections and scoped permissions. ACR v0.2.2, Managed Identity v0.1.0, RBAC v0.1.4, Log Analytics v1.0.0 and Container Apps v0.3.0 supply the runtime. The example’s separate AzureRM bootstrap owns the state resource group, storage account, blob container and operator role assignment. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
 
 ### `patterns/azure/event_driven_data_pipeline`
 

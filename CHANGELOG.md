@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add a dedicated Azure Blob state bootstrap to the Container Apps example and document state migration and teardown.
+- Record run #10, digest and HTTPS verification, six deployment screenshots and complete cleanup. The post-deploy plan still proposes two Consumption profile changes. [Verification record](examples/azure/devops/build_and_deploy_container_apps/basic/README.md#-verification).
+
 ## v2.5.0 — 2026-12-22
 
 - Add the [Azure DevOps Container Apps example](examples/azure/devops/build_and_deploy_container_apps/basic/README.md) and flat pattern for Microsoft-hosted build and digest deployment. Static verification only. [Release notes](docs/release-v2.5.0.md).

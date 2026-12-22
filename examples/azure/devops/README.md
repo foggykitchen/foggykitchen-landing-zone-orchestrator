@@ -13,7 +13,7 @@ Azure DevOps examples compose GitHub source, an ARM OIDC service connection, pip
 
 ## 🧭 Start Here
 
-Use the [AKS basic example](build_and_deploy_aks/basic/README.md) for prerequisites, agent registration, payload, commands, live RBAC results, screenshots and teardown evidence. The [Container Apps basic example](build_and_deploy_container_apps/basic/README.md) covers hosted agents, digest deployment, static verification and cost.
+Use the [AKS basic example](build_and_deploy_aks/basic/README.md) for prerequisites, agent registration, payload, commands, live RBAC results, screenshots and teardown evidence. The [Container Apps basic example](build_and_deploy_container_apps/basic/README.md) covers the Azure Blob state bootstrap, hosted agents, run #10, digest and HTTPS verification, profile drift and teardown.
 
 ---
 

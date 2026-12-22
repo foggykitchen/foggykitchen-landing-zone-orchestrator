@@ -32,7 +32,7 @@ The public registry lets the hosted Build stage push an image. Deploy uses the d
 
 ## 📂 Examples
 
-- [Basic Container Apps CI/CD](../../../examples/azure/devops/build_and_deploy_container_apps/basic/README.md) includes the payload, diagram, operator procedure and verification record.
+- [Basic Container Apps CI/CD](../../../examples/azure/devops/build_and_deploy_container_apps/basic/README.md) includes the payload, state bootstrap, architecture diagram, deployment screenshots, profile drift and teardown results.
 
 ---
 

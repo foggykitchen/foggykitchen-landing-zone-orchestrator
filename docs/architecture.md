@@ -428,7 +428,7 @@ Not yet treated as first-class pattern families:
 
 ## Hosted delivery to Container Apps
 
-The hosted agent builds and tests the application, pushes to ACR Basic and records an immutable digest. Deploy passes that digest to the public Container App. The Consumption environment sends logs to its workspace. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
+The hosted agent builds and tests the application, pushes to ACR Basic and records an immutable digest. Deploy passes that digest to the public Container App. The Consumption environment sends logs to its workspace. The example provisions its Azure Blob state backend first. Separate bootstrap state allows the operator to destroy and verify the workload before retiring the backend. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
 
 ---
 

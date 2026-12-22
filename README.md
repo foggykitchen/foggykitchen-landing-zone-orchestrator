@@ -11,7 +11,7 @@ OCI patterns in **v2.0.0** require `oracle/oci >= 9.12.1, < 10.0.0` and OpenTofu
 FoggyKitchen Landing Zone Orchestrator is a reference architecture layer built on top of public **Terraform / OpenTofu modules** from the FoggyKitchen ecosystem for **Azure** and **OCI**.
 
 It demonstrates how reusable infrastructure modules can be composed into opinionated landing zone patterns: hub-and-spoke networking, private-first compute, private endpoints, Azure private AKS basics, Azure private database access, Azure Front Door multiregion failover, DRG cross-region remote peering, local peering, private DNS, firewall-based transit, and OCI multiregion failover.
-It also shows how the same orchestration model can be extended into OCI ADB and BaseDB private access, Azure DevOps build-and-deploy AKS, OCI DevOps delivery patterns, and OCI Functions patterns built from reusable FoggyKitchen modules.
+It also shows how the same orchestration model can be extended into OCI ADB and BaseDB private access, Azure DevOps delivery to AKS and Container Apps, OCI DevOps delivery patterns, and OCI Functions patterns built from reusable FoggyKitchen modules.
 
 This repository is a reference implementation and educational architecture pattern.  
 It is **not** a drop-in enterprise landing zone product.  
@@ -322,6 +322,10 @@ Shared orchestration patterns:
 - [patterns/oci/event_driven_data_pipeline](patterns/oci/event_driven_data_pipeline)
 
 ---
+
+## Azure Container Apps CI/CD
+
+The hosted Build stage pushes to ACR Basic. Deploy updates a single Container App by digest using workload identity federation. Run #10 served the tested page over HTTPS. The post-deployment plan reported two changes to Consumption profile settings. The example records both cleanup stages and includes six screenshots. [Example and verification](examples/azure/devops/build_and_deploy_container_apps/basic/README.md)
 
 ## Azure AKS Coverage
 

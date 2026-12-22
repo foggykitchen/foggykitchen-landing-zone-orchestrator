@@ -1052,7 +1052,7 @@ Bad evolution:
 
 ## Azure DevOps build and deploy to Container Apps
 
-The payload defines `landing_zone.name` and `default_tags` (including `environment`), `cloud.{subscription_id,subscription_name,tenant_id,location,resource_group.name}`, `architecture.acr.name_prefix`, `architecture.log_analytics.name`, `devops.{organization_url,project.name,github.repository,github.branch,pipeline.name,pipeline.yaml_path}` and `container_apps.{name,environment_name,pull_identity_name}`. Organization/subscription inputs also configure the providers. The app repo supplies the YAML. GitHub credentials stay outside the payload. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
+The payload defines `landing_zone.name` and `default_tags` (including `environment`), `cloud.{subscription_id,subscription_name,tenant_id,location,resource_group.name}`, `architecture.acr.name_prefix`, `architecture.log_analytics.name`, `devops.{organization_url,project.name,github.repository,github.branch,pipeline.name,pipeline.yaml_path}` and `container_apps.{name,environment_name,pull_identity_name}`. Organization/subscription inputs also configure the providers. The app repo supplies the YAML. GitHub credentials stay outside the payload. The separate state bootstrap uses the active subscription and supplies the backend storage account name at initialization. It adds no payload keys. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
 
 ---
 

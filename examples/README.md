@@ -25,7 +25,7 @@ Examples are grouped by:
 
 ## 📂 Available Example Groups
 
-- [Azure examples](azure/README.md)
+- [Azure examples](azure/README.md), including [hosted Azure DevOps delivery to Container Apps](azure/devops/build_and_deploy_container_apps/basic/README.md)
 - [OCI examples](oci/README.md), including [same-region BaseDB Data Guard](oci/database/basedb/data_guard/same_region/basic/README.md)
 - [Multicloud examples availability note](multicloud/README.md)
 
