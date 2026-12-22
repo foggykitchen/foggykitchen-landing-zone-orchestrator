@@ -1,5 +1,7 @@
 # FoggyKitchen Landing Zone Orchestrator
 
+**v2.5.1** fixes Container Apps workload profile drift. Live plans before and after pipeline run #11 both returned exit 0. [Release notes](docs/release-v2.5.1.md).
+
 **v2.5.0** adds [Azure DevOps build and deploy to Container Apps](examples/azure/devops/build_and_deploy_container_apps/basic/README.md) with hosted agents, workload identity federation and digest deployment. [Release notes](docs/release-v2.5.0.md).
 
 **v2.4.0** adds [same-region OCI BaseDB Data Guard](examples/oci/database/basedb/data_guard/same_region/basic/README.md). The Frankfurt deployment verified private SQL access, redo apply and cleanup. See the [release notes](docs/release-v2.4.0.md).
@@ -325,7 +327,7 @@ Shared orchestration patterns:
 
 ## Azure Container Apps CI/CD
 
-The hosted Build stage pushes to ACR Basic. Deploy updates a single Container App by digest using workload identity federation. Run #10 served the tested page over HTTPS. The post-deployment plan reported two changes to Consumption profile settings. The example records both cleanup stages and includes six screenshots. [Example and verification](examples/azure/devops/build_and_deploy_container_apps/basic/README.md)
+The hosted Build stage pushes to ACR Basic. Deploy updates a single Container App by digest using workload identity federation. Run #11 served the tested page over HTTPS. Declaring the Consumption profile on the environment and app produced clean plans before and after deployment. The example records both cleanup stages and includes six screenshots. [Example and verification](examples/azure/devops/build_and_deploy_container_apps/basic/README.md)
 
 ## Azure AKS Coverage
 

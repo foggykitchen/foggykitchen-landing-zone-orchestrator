@@ -26,7 +26,7 @@ Pass a YAML template path and non-secret organization/subscription inputs. The G
 
 ## 🔐 Identity and Image Ownership
 
-The public registry lets the hosted Build stage push an image. Deploy uses the digest from the build artifact. The container module ignores subsequent changes to the first container's image when pipeline ownership is enabled. Keep the Consumption workload profile unnamed.
+The public registry lets the hosted Build stage push an image. Deploy uses the digest from the build artifact. The container module ignores subsequent changes to the first container's image when pipeline ownership is enabled. The environment declares a single Consumption profile and the app selects it by name. When upgrading an existing deployment, review the plan for environment replacement before applying.
 
 ---
 

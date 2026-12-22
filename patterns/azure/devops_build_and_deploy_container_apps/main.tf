@@ -46,8 +46,11 @@ module "container_app" {
   tags                           = local.tags
   log_analytics_workspace_id     = module.log_analytics.id
   deployment_managed_by_pipeline = true
-  # Consumption-only environments do not accept a workload profile name.
-  workload_profile_name = null
+  workload_profiles = [{
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }]
+  workload_profile_name = "Consumption"
 
   identity = {
     type         = "UserAssigned"

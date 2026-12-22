@@ -8,7 +8,7 @@ Payload variants for the [Container Apps CI/CD pattern](../../../../patterns/azu
 
 | Variant | Deployment | Verification |
 | --- | --- | --- |
-| [basic](basic/README.md) | Microsoft-hosted Build and Deploy stages, ACR Basic and one public Consumption app | Six mocked plans passed. Run #10 deployed the verified digest and served the expected page over HTTPS. The post-deploy plan reported two Consumption profile changes. |
+| [basic](basic/README.md) | Microsoft-hosted Build and Deploy stages, ACR Basic and one public Consumption app | Six mocked plans passed. Run #11 verified the digest and HTTPS response. Plans before and after the pipeline returned exit 0. |
 
 The [basic example](basic/README.md) includes the architecture diagram, prerequisites, cost, operator commands and cleanup procedure.
 

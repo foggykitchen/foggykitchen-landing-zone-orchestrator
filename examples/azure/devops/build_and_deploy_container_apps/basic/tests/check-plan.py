@@ -38,7 +38,9 @@ github = one("azuredevops_serviceendpoint_github")
 group = one("azuredevops_variable_group")
 pipeline = one("azuredevops_build_definition")
 assert acr["sku"] == "Basic" and acr["public_network_access_enabled"] and not acr["admin_enabled"]
-assert not env["workload_profile"] and not app["workload_profile_name"]
+[profile] = env["workload_profile"]
+assert profile["name"] == profile["workload_profile_type"] == "Consumption"
+assert app["workload_profile_name"] == profile["name"]
 assert app["template"][0]["min_replicas"] == 0 and app["template"][0]["max_replicas"] == 1
 assert app["ingress"][0]["external_enabled"] and app["ingress"][0]["target_port"] == 80
 assert app["registry"][0]["identity"] == identity["id"]

@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## v2.5.1 — 2026-12-22
 
+- Declare one Consumption workload profile and select it on the app. Plans before and after pipeline run #11 both returned exit 0. [Release notes](docs/release-v2.5.1.md).
 - Add a dedicated Azure Blob state bootstrap to the Container Apps example and document state migration and teardown.
-- Record run #10, digest and HTTPS verification, six deployment screenshots and complete cleanup. The post-deploy plan still proposes two Consumption profile changes. [Verification record](examples/azure/devops/build_and_deploy_container_apps/basic/README.md#-verification).
+- Record run #10, digest and HTTPS verification, six deployment screenshots and complete cleanup. Run #10 exposed drift in two Consumption profile settings. [Verification record](examples/azure/devops/build_and_deploy_container_apps/basic/README.md#-verification).
 
 ## v2.5.0 — 2026-12-22
 
