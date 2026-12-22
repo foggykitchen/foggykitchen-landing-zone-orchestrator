@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.5.0 — 2026-12-22
+
+- Add the [Azure DevOps Container Apps example](examples/azure/devops/build_and_deploy_container_apps/basic/README.md) and flat pattern for Microsoft-hosted build and digest deployment. Static verification only. [Release notes](docs/release-v2.5.0.md).
+
 ## v2.4.0 — 2026-12-17
 
 ### Added

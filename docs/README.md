@@ -67,6 +67,8 @@ The public examples tree includes [examples/azure/aks/firewall_transit_basic](..
 
 ## Azure DevOps Coverage
 
+The [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md) uses hosted agents for both stages, WIF for registry push and deployment, and a user-assigned identity for registry pull.
+
 The [DevOps example hierarchy](../examples/azure/devops/README.md) starts with [build-and-deploy AKS basic](../examples/azure/devops/build_and_deploy_aks/basic/README.md). Its README is the single record for setup, screenshots, successful end-to-end runs, live RBAC trials, HTTP verification and teardown. Pipeline YAML lives in the companion `foggykitchen/foggykitchen-hello-world` repository. The contract covers infrastructure and pipeline configuration; kubectl deployment belongs to YAML.
 
 ## Azure Functions Coverage

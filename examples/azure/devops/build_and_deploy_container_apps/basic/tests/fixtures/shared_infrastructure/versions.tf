@@ -1,0 +1,1 @@
+../../../../../../../../patterns/azure/devops_build_and_deploy_container_apps/versions.tf

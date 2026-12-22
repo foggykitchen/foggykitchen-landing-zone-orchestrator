@@ -177,6 +177,10 @@ Commands, actual output, screenshots and teardown evidence belong in the [exampl
 
 The pattern places the primary and physical standby in separate ADs when available, or distinct fault domains in a single AD. Both use the same private DB subnet. A Managed SSH session targets the private client VM, which reaches both database listeners. Leaving Active Data Guard disabled keeps the physical standby mounted while it applies redo. The [Frankfurt example](../examples/oci/database/basedb/data_guard/same_region/basic/README.md) records the SQL roles, replication checks and teardown.
 
+## Pipeline ownership of the Container App image
+
+The bootstrap identity provisions infrastructure. The pipeline principal has registry push, app update and resource-group read permissions. The runtime identity only pulls from ACR. Pipeline-managed mode in Container Apps v0.3.0 ignores the first container image so a digest deployment can coexist with OpenTofu management of ingress, identity and scale. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
+
 ---
 
 ## 🪪 License

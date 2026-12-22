@@ -65,6 +65,7 @@ This separation keeps the implementation:
 - `aks_basic`
 - `aks_private_acr`
 - `devops_build_and_deploy_aks`
+- `devops_build_and_deploy_container_apps`
 - `bulk_ingestion_pipeline`
 - `event_driven_data_pipeline`
 - `multiregion_compute_failover`
@@ -424,6 +425,10 @@ Not yet treated as first-class pattern families:
 - advanced multicloud premium blueprints in the private `foggykitchen-landing-zone-blueprint` repository
 - enterprise governance overlays
 - policy-as-code
+
+## Hosted delivery to Container Apps
+
+The hosted agent builds and tests the application, pushes to ACR Basic and records an immutable digest. Deploy passes that digest to the public Container App. The Consumption environment sends logs to its workspace. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
 
 ---
 

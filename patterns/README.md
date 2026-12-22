@@ -30,6 +30,7 @@ Examples under `examples/` should stay thin and delegate architecture logic to t
 - [aks_basic](azure/aks_basic)
 - [aks_private_acr](azure/aks_private_acr)
 - [devops_build_and_deploy_aks](azure/devops_build_and_deploy_aks)
+- [devops_build_and_deploy_container_apps](azure/devops_build_and_deploy_container_apps)
 - [bulk_ingestion_pipeline](azure/bulk_ingestion_pipeline)
 - [event_driven_data_pipeline](azure/event_driven_data_pipeline)
 - [multiregion_compute_failover](azure/multiregion_compute_failover)

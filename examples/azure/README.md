@@ -12,7 +12,7 @@ Current emphasis:
 
 - networking-oriented landing zone patterns
 - AKS teaser-tier landing zone patterns
-- Azure DevOps build and deploy to private AKS and ACR
+- Azure DevOps build and deploy to private AKS and ACR or [public ACR and Container Apps](devops/build_and_deploy_container_apps/basic/README.md)
 - database private-access landing zone patterns for relational engines and Cosmos DB
 - Azure Functions event-driven and bulk ingestion patterns
 - Azure multiregion compute failover patterns

@@ -37,6 +37,8 @@ The goal of this map is to show how the repository turns individual modules into
 | `terraform-az-fk-event-grid` | Azure resource event routing layer |
 | `terraform-az-fk-event-hub` | Event Hubs namespace and asynchronous buffer layer |
 | `terraform-az-fk-api-management` | Public API ingress and generated route-policy layer |
+| `terraform-az-fk-container-apps` | Consumption environment and pipeline-managed app image |
+| `terraform-az-fk-log-analytics` | Log Analytics workspace for Container Apps |
 | `terraform-az-fk-managed-identity` | User-assigned identity layer |
 | `terraform-az-fk-rbac` | Azure RBAC role assignment layer |
 | `terraform-az-fk-pg` | PostgreSQL Flexible Server service layer |
@@ -174,6 +176,10 @@ Directly composes the same infrastructure modules as `aks_private_acr` (listed a
 The existing compute module creates the shared jump/Build VM. Cloud-init installs Docker, Azure CLI, kubectl, the checksum-pinned agent and an interactive registration helper. The YAML owns Docker build/test/push, image metadata and the kubectl deploy script invoked through ARM. No Kubernetes or Helm provider is required by this pattern.
 
 Key outputs are `aks`, `acr`, `network`, `bastion`, `jump_host`, `devops` and `build_agent`. The wrapper additionally exposes a sensitive generated private key when TLS generation is used. See the [example README](../examples/azure/devops/build_and_deploy_aks/basic/README.md) for verified commands and screenshots.
+
+### `patterns/azure/devops_build_and_deploy_container_apps`
+
+The flat pattern uses DevOps v0.2.0 and DevOps Pipeline v0.2.0 for the project, connections and scoped permissions. ACR v0.2.2, Managed Identity v0.1.0, RBAC v0.1.4, Log Analytics v1.0.0 and Container Apps v0.3.0 supply the runtime. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
 
 ### `patterns/azure/event_driven_data_pipeline`
 
@@ -552,6 +558,7 @@ The current module map does not yet include dedicated FoggyKitchen modules for:
 
 Those are natural future expansion points for the module catalog and premium blueprint layer.
 
+
 ---
 
 ## 🪪 License
@@ -587,6 +594,8 @@ Verified against `git ls-remote --tags --refs` on 2026-11-13.
 | `terraform-az-fk-frontdoor` | `v0.1.0` |
 | `terraform-az-fk-function` | `v0.1.0` |
 | `terraform-az-fk-loadbalancer` | `v1.2.1` |
+| `terraform-az-fk-container-apps` | `v0.3.0` |
+| `terraform-az-fk-log-analytics` | `v1.0.0` |
 | `terraform-az-fk-managed-identity` | `v0.1.0` |
 | `terraform-az-fk-mysql` | `v1.0.0` |
 | `terraform-az-fk-natgw` | `v1.1.1` |
