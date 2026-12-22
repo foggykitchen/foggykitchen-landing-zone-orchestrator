@@ -1,6 +1,10 @@
-# Azure DevOps build and deploy to Container Apps
+# Azure DevOps Build and Deploy to Container Apps Pattern
 
 A flat pattern creates a dedicated resource group and a private Azure DevOps project in an existing organization. Both stages use Microsoft-hosted agents. The project owns the WIF connection, GitHub source connection and restricted non-secret configuration group. The pipeline module authorizes the three resources individually. The caller repository owns the Build and Deploy YAML.
+
+---
+
+## 🧩 Component Modules
 
 | FoggyKitchen module | Pin | Responsibility |
 | --- | --- | --- |
@@ -12,8 +16,30 @@ A flat pattern creates a dedicated resource group and a private Azure DevOps pro
 | terraform-az-fk-rbac | v0.1.4 | Registry push/pull grants, Contributor on the app and Reader on the group |
 | terraform-az-fk-log-analytics | v1.0.0 | App environment logs |
 
+---
+
+## 📄 Payload Scope
+
 Pass a YAML template path and non-secret organization/subscription inputs. The GitHub PAT comes from the environment and persists in state. An encrypted, access-controlled remote backend is required for deployment. Outputs expose resource and connection identifiers, registry login server and public application URL.
 
-The public registry lets the hosted Build stage push an image. Deploy uses the digest from the build artifact. The container module ignores subsequent changes to the first container's image when pipeline ownership is enabled. Keep the Consumption workload profile unnamed. See the [payload, diagram, operator procedure and verification record](../../../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
+---
 
-[UPL 1.0](../../../LICENSE)
+## 🔐 Identity and Image Ownership
+
+The public registry lets the hosted Build stage push an image. Deploy uses the digest from the build artifact. The container module ignores subsequent changes to the first container's image when pipeline ownership is enabled. Keep the Consumption workload profile unnamed.
+
+---
+
+## 📂 Examples
+
+- [Basic Container Apps CI/CD](../../../examples/azure/devops/build_and_deploy_container_apps/basic/README.md) includes the payload, diagram, operator procedure and verification record.
+
+---
+
+## 🪪 License
+
+Licensed under the **Universal Permissive License (UPL), Version 1.0**. See [LICENSE](../../../LICENSE) for details.
+
+---
+
+© 2026 [FoggyKitchen.com](https://foggykitchen.com) - Cloud. Code. Clarity.

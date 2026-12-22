@@ -1,3 +1,25 @@
-# Build and deploy to Azure Container Apps
+# Azure DevOps Build and Deploy to Container Apps Examples
 
-The [basic example](basic/README.md) connects Microsoft-hosted Build and Deploy stages to public ACR Basic and a Consumption app using workload identity federation. It includes a diagram, a mocked verification record, operator steps and cleanup.
+Payload variants for the [Container Apps CI/CD pattern](../../../../patterns/azure/devops_build_and_deploy_container_apps/README.md).
+
+---
+
+## 📂 Available Variants
+
+| Variant | Deployment | Verification |
+| --- | --- | --- |
+| [basic](basic/README.md) | Microsoft-hosted Build and Deploy stages, ACR Basic and one public Consumption app | Six mocked plans passed on 2026-12-22 |
+
+The [basic example](basic/README.md) includes the architecture diagram, prerequisites, cost, operator commands and cleanup procedure.
+
+[Azure DevOps examples](../README.md)
+
+---
+
+## 🪪 License
+
+Licensed under the **Universal Permissive License (UPL), Version 1.0**. See [LICENSE](../../../../LICENSE) for details.
+
+---
+
+© 2026 [FoggyKitchen.com](https://foggykitchen.com) - Cloud. Code. Clarity.
