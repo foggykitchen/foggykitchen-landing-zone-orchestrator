@@ -77,7 +77,7 @@ python3 scripts/validate-examples.py --example examples/azure/devops/build_and_d
 
 **RUNTIME — 2026-12-22.** Pipeline run #10 completed in 1 minute 45 seconds. It built commit `9ef1c31` and deployed revision `fk-devops-aca-app--0000001`. Its image digest matched both the `IMAGE_METADATA` artifact and ACR tag `10` (`sha256:9f7038f0f304a0467b3eef676795865591431e6eac0b1ede4302796a90a227c4`). An independent HTTPS request returned 200 and the response matched the commit’s `src/index.html` byte for byte.
 
-The post-deployment `tofu plan -detailed-exitcode` returned 2 (0 to add, 2 to change, 0 to destroy). It proposed clearing the app’s `workload_profile_name` and removing the environment’s `Consumption` workload profile. The deployed image was absent from the proposed changes. The no-change acceptance check remains open.
+The post-deployment `tofu plan -detailed-exitcode` returned 2 (0 to add, 2 to change, 0 to destroy). It proposed clearing the app’s `workload_profile_name` and removing the environment’s `Consumption` workload profile. The deployed image was absent from the proposed changes. Figures 2–7 document run #10.
 
 <img src="diagrams/azure_devops_build_and_deploy_container_apps_basic_resource_group.jpg" alt="The workload resource group contains the Container App, its environment, Log Analytics workspace, pull identity and container registry." width="900"/>
 
@@ -103,7 +103,25 @@ The post-deployment `tofu plan -detailed-exitcode` returned 2 (0 to add, 2 to ch
 
 **Figure 7.** The public HTTPS endpoint serves the FoggyKitchen page packaged in the tested image.
 
-[Upstream example 02 at v0.2.0](https://github.com/foggykitchen/terraform-az-fk-devops-pipeline/tree/v0.2.0/examples/02_container_build_and_deploy) records module run #5, matching digests, successful HTTPS verification and a subsequent plan with exit 0. Its first apply encountered a named workload profile rejected by Consumption and a missing GitHub token. This composition leaves the workload profile unset.
+[Upstream example 02 at v0.2.0](https://github.com/foggykitchen/terraform-az-fk-devops-pipeline/tree/v0.2.0/examples/02_container_build_and_deploy) records module run #5, matching digests, successful HTTPS verification and a subsequent plan with exit 0. Its first apply encountered a named workload profile rejected by Consumption and a missing GitHub token. Run #10 also left the profile unset. Both examples used Container Apps v0.3.0. The evidence from run #5 does not establish why Azure returned different profile settings in run #10.
+
+---
+
+## Consumption profile live retest — 2026-12-22
+
+The environment declared one workload profile with name and type `Consumption`, and the app selected that profile. OpenTofu 1.11.6 and AzureRM 4.81.0 verified this configuration on a fresh deployment.
+
+| Check | Result |
+| --- | --- |
+| Plan after provisioning, before Build | `tofu plan -detailed-exitcode` returned **0** |
+| Pipeline #5, run #11 on master | Build and Deploy succeeded in 1m 57s, commit `9ef1c31` |
+| Image identity | ACR tag `11`, artifact `IMAGE_METADATA` and active revision `fk-devops-aca-app--0000001` all used `sha256:456a92310b5804ef7d19d409a9b9ffc71b0da8877cdbb85ac784369fbed18c9f` |
+| HTTPS | HTTP 200, response matched the commit’s `src/index.html` byte for byte |
+| Plan after Deploy | `tofu plan -detailed-exitcode` returned **0** |
+
+Cleanup removed all 21 workload resources and all four backend resources. The environment took 20m 7s to delete. Both state lists were empty after their respective destroys. Verification confirmed the absence of both resource groups, the backend storage account and the active DevOps project.
+
+During provisioning, Azure returned HTTP 409 (`ManagedEnvironmentOperationInProgress`) and later completed the requested environment asynchronously. After confirming its creation time, tags, profile and successful status, a full plan imported that environment and created the seven remaining resources. This retest verifies a fresh deployment. For an existing environment, inspect the upgrade plan for replacement before applying.
 
 ---
 
@@ -123,7 +141,7 @@ On 2026-12-22, OpenTofu destroyed all 21 workload resources in one run. The stat
 
 ### 2. Retire the dedicated state backend
 
-The bootstrap uses local state and has a separate lifecycle. At the end of step 1, the account `fkacast24df76e910c4ef1b1` still held the empty workload state at `tfstate/container-apps/basic.tfstate`. Deleting the account also removes access to previous state versions.
+The bootstrap uses local state and has a separate lifecycle. At the end of step 1, the account `<backend-storage-account>` still held the empty workload state at `tfstate/container-apps/basic.tfstate`. Deleting the account also removes access to previous state versions.
 
 Before retiring the backend, verify that the workload state is empty and that the group, account and container hold only this example’s resources and state versions. From `bootstrap/`, temporarily override the storage account’s `prevent_destroy` guard for the approved teardown:
 
@@ -148,7 +166,7 @@ tofu state list
 az group exists --name rg-fk-devops-container-apps-state
 ```
 
-On 2026-12-22, the backend destroy completed with **4 destroyed**. The local bootstrap state listed no resources, Azure returned `false` for the backend resource group, and the subscription contained zero storage accounts named `fkacast24df76e910c4ef1b1`. The temporary override and teardown plan were removed. Both cleanup stages are complete.
+On 2026-12-22, the backend destroy completed with **4 destroyed**. The local bootstrap state listed no resources, Azure returned `false` for the backend resource group, and the subscription contained zero storage accounts named `<backend-storage-account>`. The temporary override and teardown plan were removed. Both cleanup stages are complete.
 
 
 ---

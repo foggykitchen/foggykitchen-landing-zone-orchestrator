@@ -179,7 +179,7 @@ The pattern places the primary and physical standby in separate ADs when availab
 
 ## Pipeline ownership of the Container App image
 
-The bootstrap identity provisions infrastructure. The pipeline principal has registry push, app update and resource-group read permissions. The runtime identity only pulls from ACR. Pipeline-managed mode in Container Apps v0.3.0 ignores the first container image so a digest deployment can coexist with OpenTofu management of ingress, identity and scale. Run #10 confirmed digest ownership. A subsequent plan still proposed two updates to the Consumption workload profile settings. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
+The bootstrap identity provisions infrastructure. The pipeline principal has registry push, app update and resource-group read permissions. The runtime identity only pulls from ACR. Pipeline-managed mode in Container Apps v0.3.0 ignores the first container image so a digest deployment can coexist with OpenTofu management of ingress, identity and scale. Run #10 confirmed digest ownership. Its plan proposed two updates to the Consumption workload profile settings. Declaring the profile explicitly on the environment and app resolved both differences in run #11. See the [Container Apps example](../examples/azure/devops/build_and_deploy_container_apps/basic/README.md).
 
 ---
 
