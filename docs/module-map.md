@@ -193,7 +193,7 @@ Uses:
 - `terraform-az-fk-rbac`
 - `terraform-az-fk-event-hub`
 - `terraform-az-fk-pg`
-- `terraform-az-fk-function`
+- `terraform-az-fk-function` v0.2.2
 - `terraform-az-fk-api-management`
 
 Focus:
@@ -218,7 +218,7 @@ Uses:
 - `terraform-az-fk-event-hub`
 - `terraform-az-fk-event-grid`
 - `terraform-az-fk-pg`
-- `terraform-az-fk-function`
+- `terraform-az-fk-function` v0.2.2
 - `terraform-az-fk-api-management`
 
 Focus:

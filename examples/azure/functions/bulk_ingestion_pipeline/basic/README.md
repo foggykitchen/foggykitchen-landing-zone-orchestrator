@@ -29,6 +29,16 @@ It demonstrates:
 - `functions/`: bulk loader, collector, and validator function source
 - `diagrams/`: architecture and validation screenshots
 
+## Upgrade from v2.5.1
+
+| Module | Pin |
+| --- | --- |
+| [terraform-az-fk-function](https://github.com/foggykitchen/terraform-az-fk-function/tree/v0.2.2) | `v0.2.2` |
+
+OpenTofu deploys the ZIP through `zip_deploy_file` in the module’s default mode. The upstream `moved` block maps `module.function_app.azurerm_linux_function_app.this` to `module.function_app.azurerm_linux_function_app.this[0]` within the pattern. The default resource body is unchanged apart from its instance count. This pin update alone should therefore move the state address without changing the Azure resource. Run `tofu init -upgrade` and review `tofu plan` before applying.
+
+**STATIC verification.** The tagged source comparison confirms the address move and unchanged default resource body. A live upgrade was not exercised.
+
 ## Usage
 
 ```bash
@@ -69,6 +79,8 @@ curl -sS -i \
 The `fnvalidator` function is included for example validation only. It is not part of the production ingestion path and should be replaced by operationally appropriate observability or authenticated data access in a secure variant.
 
 ## Validation Result
+
+**RUNTIME evidence, 2026-10-01.** The following results and Azure Portal screenshots were recorded with function module `v0.1.0`.
 
 Validation output from the deployed example:
 
