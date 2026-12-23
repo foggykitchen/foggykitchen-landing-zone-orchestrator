@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.5.2 — 2026-12-23
+
+- Update both Azure Functions patterns to `terraform-az-fk-function` v0.2.2 and restore the latest module pin check. [Release notes](docs/release-v2.5.2.md).
+
 ## v2.5.1 — 2026-12-22
 
 - Declare one Consumption workload profile and select it on the app. Plans before and after pipeline run #11 both returned exit 0. [Release notes](docs/release-v2.5.1.md).

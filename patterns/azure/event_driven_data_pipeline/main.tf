@@ -233,7 +233,7 @@ module "postgresql" {
 }
 
 module "function_app" {
-  source = "git::https://github.com/foggykitchen/terraform-az-fk-function.git?ref=v0.1.0"
+  source = "git::https://github.com/foggykitchen/terraform-az-fk-function.git?ref=v0.2.2"
 
   name                = local.function_app_name
   resource_group_name = azurerm_resource_group.this.name
