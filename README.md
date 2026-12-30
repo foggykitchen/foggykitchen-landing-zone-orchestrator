@@ -1,6 +1,6 @@
 # FoggyKitchen Landing Zone Orchestrator
 
-**v2.6.0 draft** adds OCI Database with PostgreSQL [single-node private access](examples/oci/database/postgresql/private_access/basic/) and [same-region HA](examples/oci/database/postgresql/high_availability/same_region/basic/). [Static verification](docs/release-v2.6.0.md).
+**v2.6.0 draft** adds OCI Database with PostgreSQL [single-node private access](examples/oci/database/postgresql/private_access/basic/) and [same-region HA](examples/oci/database/postgresql/high_availability/same_region/basic/). [Verification and release notes](docs/release-v2.6.0.md).
 
 **v2.5.1** fixes Container Apps workload profile drift. Live plans before and after pipeline run #11 both returned exit 0. [Release notes](docs/release-v2.5.1.md).
 
@@ -62,6 +62,7 @@ Depending on the selected pattern and payload, the repository can compose:
 - OCI same-region LPG local peering landing zones
 - OCI multiregion compute failover patterns
 - OCI private Base Database VM systems with Bastion Service and optional same-region high availability through a separate Data Guard pattern
+- OCI Database with PostgreSQL private access and same-region HA through one shared pattern
 - OCI private Autonomous Database patterns
 - OCI DevOps build and deploy patterns
 - OCI OKE deployment target patterns
@@ -193,6 +194,12 @@ foggykitchen-landing-zone-orchestrator/
 │   ├── oci/
 │   │   ├── README.md
 │   │   ├── database/
+│   │   │   ├── postgresql/
+│   │   │   │   ├── private_access/
+│   │   │   │   │   └── basic/
+│   │   │   │   └── high_availability/
+│   │   │   │       └── same_region/
+│   │   │   │           └── basic/
 │   │   │   └── basedb/
 │   │   │       ├── private_access/
 │   │   │       │   └── basic/
@@ -246,6 +253,7 @@ foggykitchen-landing-zone-orchestrator/
 │   ├── oci/
 │       ├── basedb_data_guard_same_region/
 │       ├── basedb_private_access/
+│       ├── postgresql_private_access/
 │       ├── adb_private_access/
 │       ├── authenticated_serverless_api/
 │       ├── devops_build_and_deploy_oke/
