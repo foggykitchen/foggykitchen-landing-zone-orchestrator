@@ -13,7 +13,11 @@ Choose node count at creation. The HA example adds a reader endpoint, SQL probes
 | Existing examples | STATIC | 29 unchanged roots passed scripts/validate-examples.py |
 | Module references | STATIC | 52 modules, zero errors in pinned and latest checks |
 
-OpenTofu 1.11.6 passed formatting, backend-disabled initialization, validation, mock tests and plan inspection. Both topology mocks contained 21 managed resources, including the guardrail and plugin wait. No live plan count, DEPLOYED or RUNTIME evidence is claimed. [Upstream experiments and design decisions](design/oci-postgresql-private-access.md) are separate.
+OpenTofu 1.11.6 passed formatting, backend-disabled initialization, validation, mock tests and plan inspection. Both topology mocks contained 21 managed resources, including the guardrail and plugin wait. Neither example has DEPLOYED or RUNTIME evidence. [Upstream experiments and design decisions](design/oci-postgresql-private-access.md) are separate.
+
+### HA live plan
+
+On 2026-12-30 an unsaved HA plan in `eu-frankfurt-1` with OpenTofu 1.11.6 and OCI 9.16.0 exited 0 in about two seconds. It proposed **21 additions, 0 changes and 0 deletions**. The plan used a temporary SSH public key. Supply a persistent operator public key and review a fresh plan before deployment. No apply was performed.
 
 ## Cost and cleanup
 

@@ -2,7 +2,9 @@
 
 Test one writer and two replicas with a shared reader endpoint in a multi-AD region. Choose the node count at creation only. Never edit it to resize a running system.
 
-![Private PostgreSQL topology with Bastion and a client](images/architecture.svg)
+## Architecture
+
+[![Private Managed SSH client with one PostgreSQL writer and two readers](images/oci_postgresql_high_availability_same_region_basic_architecture.png)](images/oci_postgresql_high_availability_same_region_basic_architecture.svg)
 
 The operator reaches an Oracle Linux 9 client through Bastion Managed SSH. The DB accepts TCP 5432 only from the client NSG. Keep IPv6 off. HTTPS egress uses NAT or the Service Gateway. The Vault reference selects an existing secret version.
 
@@ -16,7 +18,9 @@ Prepare an administrator password in Vault and pin its positive numeric version.
 
 ## Verification
 
-**STATIC** · Mocked plans only. No deployment, runtime or cleanup evidence for this example. From this directory, before adding private inputs, run the following.
+**Live plan only** · On 2026-12-30 an unsaved HA plan in `eu-frankfurt-1` with OpenTofu 1.11.6 and OCI 9.16.0 exited 0 in about two seconds. It proposed **21 additions, 0 changes and 0 deletions**. The plan used a temporary SSH public key. Supply a persistent operator public key and review a fresh plan before deployment. No apply was performed.
+
+**STATIC** · To reproduce the mocked checks, run the following from this directory before adding private inputs.
 
 ```sh
 tofu fmt -check -recursive

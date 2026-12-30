@@ -2,7 +2,9 @@
 
 Test private access to one writer. The reader endpoint is disabled. Enabling it with one node routes connections to the writer and permits writes. Choose the node count at creation only. Never edit it to resize a running system.
 
-![Private PostgreSQL topology with Bastion and a client](images/architecture.svg)
+## Architecture
+
+[![Private Managed SSH client with a single PostgreSQL writer](images/oci_postgresql_private_access_basic_architecture.png)](images/oci_postgresql_private_access_basic_architecture.svg)
 
 The operator reaches an Oracle Linux 9 client through Bastion Managed SSH. The DB accepts TCP 5432 only from the client NSG. Keep IPv6 off. HTTPS egress uses NAT or the Service Gateway. The Vault reference selects an existing secret version.
 
