@@ -393,6 +393,18 @@ Uses:
 - `terraform-oci-fk-compute`
 - `terraform-oci-fk-loadbalancer`
 
+### `patterns/oci/postgresql_private_access`
+
+| Module | Version | Responsibility |
+| --- | --- | --- |
+| `terraform-oci-fk-pg` | v0.2.0 | One DB system, Vault reference, optional reader and TLS metadata |
+| `terraform-oci-fk-vcn` | v0.3.0 | Three private subnets, NAT and Service Gateway |
+| `terraform-oci-fk-nsg` | v0.2.0 | DB and client rules |
+| `terraform-oci-fk-compute` | v0.3.0 | Private SQL client with Bastion plugin |
+| `terraform-oci-fk-bastion-service` | v0.2.0 | Endpoint and optional Managed SSH session |
+
+Both examples use OpenTofu 1.11+, OCI >= 9.12.1 and < 10, and time >= 0.9 and < 1. IAM and Vault remain external.
+
 ### `patterns/oci/basedb_private_access`
 
 | Module | Version | Responsibility |

@@ -1,0 +1,12 @@
+landing_zone: {}
+cloud: {tenancy_ocid: mock, compartment_ocid: ocid1.compartment.oc1..mock}
+architecture:
+  network: {vcn_cidr: 10.0.0.0/16}
+workload:
+  client:
+    ssh_authorized_keys: ["${admin_ssh_public_key}"]
+access:
+  bastion:
+    client_cidr_allow_list: ["${operator}"]
+data:
+  postgresql: ${pg}

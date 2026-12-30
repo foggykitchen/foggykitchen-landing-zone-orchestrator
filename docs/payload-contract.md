@@ -918,6 +918,25 @@ Common OCI payload sections may include:
 
 ---
 
+### OCI PostgreSQL Private Access
+
+[Pattern](../patterns/oci/postgresql_private_access/) · [Single node](../examples/oci/database/postgresql/private_access/basic/landing-zone.yaml) · [Same-region HA](../examples/oci/database/postgresql/high_availability/same_region/basic/landing-zone.yaml)
+
+Set cloud.tenancy_ocid, cloud.compartment_ocid and cloud.workload_region. Supply a private IPv4 /16 in architecture.network.vcn_cidr. Subnet numbers 1, 2 and 3 are client, DB and Bastion /24s respectively. Keep IPv6 off. Set access.bastion.client_cidr_allow_list to nonempty IPv4 CIDRs excluding /0. Session TTL is 1800–10800 seconds. The only workload.client.ssh_authorized_keys entry must be `${admin_ssh_public_key}`, resolved after template rendering.
+
+| data.postgresql field | Contract |
+| --- | --- |
+| display_name, db_version | Required name and major 14–17. Changing major replaces the system. |
+| admin_credentials | username, password_secret_id and password_secret_version (positive decimal string) are required. No password value. |
+| instance_count, reader_endpoint_enabled | Creation count 1–8 including writer, default 1. Reader defaults off. Enable for HA. A one-node reader routes to the writer. |
+| shape, instance_ocpu_count, instance_memory_size_in_gbs | pg defaults to E5 Flex, 1 OCPU and 16 GB per node. Module sizing validations apply. |
+| storage | Defaults to regional. Set availability_domain exactly when is_regionally_durable is false. Optional iops. |
+| configuration | Optional overrides map and/or admin_enabled_extensions list such as `[vector]`. |
+| backup_policy | Defaults to DAILY at 02:00 UTC with retention_days 7. See [pg inputs](https://github.com/foggykitchen/terraform-oci-fk-pg/blob/v0.2.0/inputs.tf#L156-L211) for schedule options. |
+| pitr_policy, maintenance_window_start | PITR defaults to enabled with restore_days 7. Optional maintenance start such as SUN 03:00 UTC (supply `SUN 03:00`). |
+
+The pattern excludes fixed endpoint IPs, per-node details and cross-system replication. The postgresql_private_access output provides endpoints, public CA, password-free connection hint, node IDs and role, count, DB system ID and Managed SSH access metadata.
+
 ### OCI BaseDB Private Access
 
 `patterns/oci/basedb_private_access` consumes the following contract. All paths below are relative to the YAML root; fields with defaults may be omitted. The wrapper uses a required existing compartment and workload-region provider. Database version has **no default**. Payload compatibility metadata describes the v2.3.1 release and is informational.
