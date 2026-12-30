@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.6.0 — 2026-12-30
+
+- Add one private OCI PostgreSQL pattern and single-node and same-region HA examples with Vault references, Managed SSH and mocked plan checks. [Draft release notes](docs/release-v2.6.0.md).
+
 ## v2.5.2 — 2026-12-23
 
 - Update both Azure Functions patterns to `terraform-az-fk-function` v0.2.2 and restore the latest module pin check. [Release notes](docs/release-v2.5.2.md).

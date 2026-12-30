@@ -1,5 +1,7 @@
 # FoggyKitchen Landing Zone Orchestrator
 
+**v2.6.0 draft** adds OCI Database with PostgreSQL [single-node private access](examples/oci/database/postgresql/private_access/basic/) and [same-region HA](examples/oci/database/postgresql/high_availability/same_region/basic/). [Verification and release notes](docs/release-v2.6.0.md).
+
 **v2.5.1** fixes Container Apps workload profile drift. Live plans before and after pipeline run #11 both returned exit 0. [Release notes](docs/release-v2.5.1.md).
 
 **v2.5.0** adds [Azure DevOps build and deploy to Container Apps](examples/azure/devops/build_and_deploy_container_apps/basic/README.md) with hosted agents, workload identity federation and digest deployment. [Release notes](docs/release-v2.5.0.md).
@@ -60,6 +62,7 @@ Depending on the selected pattern and payload, the repository can compose:
 - OCI same-region LPG local peering landing zones
 - OCI multiregion compute failover patterns
 - OCI private Base Database VM systems with Bastion Service and optional same-region high availability through a separate Data Guard pattern
+- OCI Database with PostgreSQL private access and same-region HA through one shared pattern
 - OCI private Autonomous Database patterns
 - OCI DevOps build and deploy patterns
 - OCI OKE deployment target patterns
@@ -191,6 +194,12 @@ foggykitchen-landing-zone-orchestrator/
 │   ├── oci/
 │   │   ├── README.md
 │   │   ├── database/
+│   │   │   ├── postgresql/
+│   │   │   │   ├── private_access/
+│   │   │   │   │   └── basic/
+│   │   │   │   └── high_availability/
+│   │   │   │       └── same_region/
+│   │   │   │           └── basic/
 │   │   │   └── basedb/
 │   │   │       ├── private_access/
 │   │   │       │   └── basic/
@@ -244,6 +253,7 @@ foggykitchen-landing-zone-orchestrator/
 │   ├── oci/
 │       ├── basedb_data_guard_same_region/
 │       ├── basedb_private_access/
+│       ├── postgresql_private_access/
 │       ├── adb_private_access/
 │       ├── authenticated_serverless_api/
 │       ├── devops_build_and_deploy_oke/
@@ -285,6 +295,8 @@ Currently implemented:
 - [examples/oci/networking/drg_cross_region/basic](examples/oci/networking/drg_cross_region/basic/README.md)
 - [examples/oci/networking/lpg_local_peering/basic](examples/oci/networking/lpg_local_peering/basic/README.md)
 - [examples/oci/multiregion/compute_failover/basic](examples/oci/multiregion/compute_failover/basic/README.md)
+- [OCI PostgreSQL private access](examples/oci/database/postgresql/private_access/basic/)
+- [OCI PostgreSQL same-region HA](examples/oci/database/postgresql/high_availability/same_region/basic/)
 - [Same-region BaseDB Data Guard](examples/oci/database/basedb/data_guard/same_region/basic/README.md)
 - [examples/oci/database/basedb/private_access/basic](examples/oci/database/basedb/private_access/basic)
 - [examples/oci/adb/private_access/basic](examples/oci/adb/private_access/basic/README.md)
@@ -314,6 +326,7 @@ Shared orchestration patterns:
 - [patterns/oci/drg_cross_region](patterns/oci/drg_cross_region)
 - [patterns/oci/lpg_local_peering](patterns/oci/lpg_local_peering)
 - [patterns/oci/multiregion_compute_failover](patterns/oci/multiregion_compute_failover)
+- [patterns/oci/postgresql_private_access](patterns/oci/postgresql_private_access/)
 - [patterns/oci/basedb_data_guard_same_region](patterns/oci/basedb_data_guard_same_region)
 - [patterns/oci/basedb_private_access](patterns/oci/basedb_private_access)
 - [patterns/oci/adb_private_access](patterns/oci/adb_private_access)
@@ -456,6 +469,7 @@ The repository composes FoggyKitchen building blocks such as:
 - [terraform-oci-fk-streaming](https://github.com/foggykitchen/terraform-oci-fk-streaming)
 - [terraform-oci-fk-sch](https://github.com/foggykitchen/terraform-oci-fk-sch)
 - [terraform-oci-fk-adb](https://github.com/foggykitchen/terraform-oci-fk-adb)
+- [terraform-oci-fk-pg](https://github.com/foggykitchen/terraform-oci-fk-pg)
 - [terraform-oci-fk-basedb](https://github.com/foggykitchen/terraform-oci-fk-basedb)
 - [terraform-oci-fk-bastion-service](https://github.com/foggykitchen/terraform-oci-fk-bastion-service)
 

@@ -11,6 +11,7 @@ The goal of this section is to group OCI examples in a way that stays readable a
 Current emphasis:
 
 - BaseDB (Oracle Base Database VM systems) with private access through OCI Bastion Service
+- OCI Database with PostgreSQL private access and same-region high availability
 - ADB-oriented private access patterns
 - networking-oriented landing zone patterns
 - DRG and LPG-based connectivity models
@@ -24,12 +25,20 @@ Current emphasis:
 
 ## 📂 Available OCI Domains
 
-- [Database service examples — BaseDB](database/README.md)
+- [Database service examples — BaseDB and PostgreSQL](database/README.md)
 - [ADB examples](adb/README.md)
 - [Networking examples](networking/README.md)
 - [Multiregion examples](multiregion/README.md)
 - [DevOps examples](devops/README.md)
 - [Functions examples](functions/README.md)
+
+---
+
+## OCI Database with PostgreSQL
+
+The [single-node example](database/postgresql/private_access/basic/README.md) and [same-region HA example](database/postgresql/high_availability/same_region/basic/README.md) share the [PostgreSQL private access pattern](../../patterns/oci/postgresql_private_access/README.md). Both use OCI Bastion Managed SSH and a private Oracle Linux client. The HA example adds a reader endpoint for two replicas.
+
+[PostgreSQL examples](database/postgresql/README.md) · [Verification and release notes](../../docs/release-v2.6.0.md)
 
 ---
 

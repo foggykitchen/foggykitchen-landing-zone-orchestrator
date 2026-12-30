@@ -12,6 +12,8 @@ These patterns focus on OCI network, connectivity, and platform delivery archite
 
 ## 📂 Available Patterns
 
+- [postgresql_private_access](postgresql_private_access/README.md)
+- [basedb_private_access](basedb_private_access/README.md)
 - [basedb_data_guard_same_region](basedb_data_guard_same_region/README.md)
 - [adb_private_access](adb_private_access/README.md)
 - [authenticated_serverless_api](authenticated_serverless_api/README.md)

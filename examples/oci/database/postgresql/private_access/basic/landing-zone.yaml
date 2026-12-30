@@ -1,0 +1,43 @@
+landing_zone:
+  name: fk-pg-single
+cloud:
+  tenancy_ocid: ${jsonencode(tenancy_ocid)}
+  compartment_ocid: ${jsonencode(compartment_ocid)}
+  workload_region: ${jsonencode(workload_region)}
+architecture:
+  network:
+    vcn_cidr: ${jsonencode(vcn_cidr)}
+access:
+  bastion:
+    client_cidr_allow_list: [${jsonencode(operator_client_cidr)}]
+    session_ttl_in_seconds: 3600
+    create_session: true
+workload:
+  client:
+    shape: VM.Standard.E4.Flex
+    ssh_authorized_keys: ["${admin_ssh_public_key}"]
+data:
+  postgresql:
+    display_name: fk-pg-single
+    db_version: "16"
+    shape: PostgreSQL.VM.Standard.E5.Flex
+    instance_ocpu_count: 1
+    instance_memory_size_in_gbs: 16
+    storage: {is_regionally_durable: true}
+    instance_count: 1
+    reader_endpoint_enabled: false
+    admin_credentials:
+      username: fkadmin
+      password_secret_id: ${jsonencode(password_secret_id)}
+      password_secret_version: ${jsonencode(password_secret_version)}
+
+compatibility:
+  orchestrator: v2.6.0
+  opentofu: ">= 1.11.0"
+  oci_provider: ">= 9.12.1, < 10.0.0"
+  modules:
+    pg: v0.2.0
+    bastion-service: v0.2.0
+    compute: v0.3.0
+    nsg: v0.2.0
+    vcn: v0.3.0
